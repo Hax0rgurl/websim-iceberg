@@ -87,7 +87,7 @@
         <div id="icebergChart" class="iceberg-chart"></div>
     </div>
     <script>
-        async function generateIceberg() {
+        function generateIceberg() {
             const category = document.getElementById('categoryInput').value;
             if (!category) return;
             const icebergChart = document.getElementById('icebergChart');
@@ -97,31 +97,10 @@
             let icebergData = [];
 
             for (let level = 1; level <= levels; level++) {
-                const prompt = `List 5 obscure facts about ${category} that would belong on level ${level} of an iceberg chart. Provide brief descriptions.`;
-                
-                // Replace 'YOUR_OPENAI_API_KEY' with your actual OpenAI API key
-                const apiKey = 'YOUR_OPENAI_API_KEY';
-
-                const response = await fetch('https://api.openai.com/v1/completions', {
-                    method: 'POST',
-                    headers: {
-                        'Content-Type': 'application/json',
-                        'Authorization': `Bearer ${apiKey}`
-                    },
-                    body: JSON.stringify({
-                        model: 'text-davinci-003',
-                        prompt: prompt,
-                        max_tokens: 150,
-                        n: 1,
-                        stop: null,
-                        temperature: 0.7
-                    })
-                });
-
-                const data = await response.json();
-                const text = data.choices[0].text.trim();
-                const entries = text.split('\n').filter(entry => entry).map(entry => entry.replace(/^\d+\.\s*/, ''));
-
+                let entries = [];
+                for (let i = 1; i <= 5; i++) {
+                    entries.push(`Level ${level} Entry ${i}: Interesting fact about ${category}`);
+                }
                 icebergData.push({
                     level: level,
                     entries: entries
