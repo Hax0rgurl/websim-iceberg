@@ -97,13 +97,14 @@ button:hover {
 .panel-content {
     max-height: 0;
     overflow: hidden;
-    transition: max-height 0.3s ease-out;
+    transition: max-height 0.3s ease-out, padding 0.3s ease-out;
     background: rgba(0, 0, 0, 0.3);
     margin-top: 10px;
     border-radius: 5px;
+    padding: 0 15px;
 }
 .panel-content.active {
-    max-height: 1000px;
+    max-height: 500px;
     padding: 15px;
 }
 .download-panel-btn {
@@ -206,233 +207,21 @@ button:hover {
 </div>
 
 <script>
-function generateTopicSpecificData(category) {
-    return {
-        "level1": [
-            `Most popular ${category} examples`,
-            `Basic ${category} concepts`,
-            `Common ${category} terminology`,
-            `Mainstream ${category} topics`,
-            `Well-known ${category} cases`
-        ],
-        "level2": [
-            `Lesser-known ${category} examples`,
-            `Intermediate ${category} theories`,
-            `Historical ${category} developments`,
-            `Notable ${category} researchers`,
-            `${category} methodology basics`
-        ],
-        "level3": [
-            `Advanced ${category} theories`,
-            `Complex ${category} concepts`,
-            `Critical analysis of ${category}`,
-            `Recent ${category} debates`,
-            `Innovations in ${category}`
-        ],
-        "level4": [
-            `Expert-level ${category} insights`,
-            `In-depth ${category} explorations`,
-            `Foundational ${category} research`,
-            `Scholarly contributions to ${category}`,
-            `Controversial ${category} topics`
-        ],
-        "level5": [
-            `Conspiracies in the ${category}`,
-            `Mysteries surrounding ${category}`,
-            `Under-explored areas in ${category}`,
-            `Speculative aspects of ${category}`,
-            `Unknown variables in ${category}`
-        ],
-        "level6": [
-            `Classified ${category} information`,
-            `Secretive ${category} practices`,
-            `Restricted ${category} studies`,
-            `Theoretical ${category} models`,
-            `Unknown ${category} potentials`
-        ],
-        "level7": [
-            `Ultimate mysteries of ${category}`,
-            `Unresolved ${category} dilemmas`,
-            `Last frontiers in ${category}`,
-            `Theoretical extremes in ${category}`,
-            `Fundamental secrets of ${category}`
-        ]
-    };
-}
-
 function generateTopicSpecificContent(entry, category, level) {
-    const depth = ['Basic', 'Intermediate', 'Advanced', 'Expert', 'Theoretical', 'Classified', 'Ultimate'][level - 1];
+    const depthLevels = ['Basic', 'Intermediate', 'Advanced', 'Expert', 'Theoretical', 'Classified', 'Ultimate'];
+    const depth = depthLevels[level - 1];
     return `
 ${depth} Analysis of ${entry}:
 
-This comprehensive examination delves into ${entry} as it relates to ${category}. 
-At level ${level} of understanding, this topic represents ${depth.toLowerCase()} knowledge that ${level > 4 ? 'few people fully grasp' : 'is important to the field'}.
+This analysis covers ${entry} in the context of ${category} at a ${depth.toLowerCase()} level.
 
 Key Points:
-- Historical Development: The evolution and emergence of ${entry} in ${category}
-- Core Concepts: Fundamental principles and theoretical frameworks
-- Current Understanding: Modern interpretations and recent developments
-- Practical Applications: Real-world implementations and use cases
-- Critical Analysis: Scholarly debate and academic discourse
-- Future Implications: Potential developments and emerging theories
-
-Detailed Breakdown:
-${generateContentBreakdown(entry, category, level)}
-
-Supporting Evidence:
-${generateEvidenceSection(entry, category, level)}
-`;
-}
-
-function generateMethodologySection(category, level) {
-    const methodologies = [
-        'Standard research practices',
-        'Advanced analytical techniques',
-        'Specialized research protocols',
-        'Cutting-edge investigative methods',
-        'Theoretical modeling approaches',
-        'Classified research procedures',
-        'Ultimate research paradigms'
-    ][level - 1];
-
-    return `
-Methodology:
-This research utilizes ${methodologies} appropriate for level ${level} investigation in ${category}.
-- Primary research methods
-- Data collection techniques
-- Analysis frameworks
-- Validation procedures
-- Quality control measures
-`;
-}
-
-function generateExamplesSection(entry, category, level) {
-    return `
-Examples and Case Studies:
-1. Primary Example: ${entry} in practical application
-2. Historical Case: Notable historical instance of ${entry}
-3. Modern Application: Current implementation in ${category}
-4. Theoretical Model: Conceptual framework analysis
-5. Future Projection: Potential developments and implications
-`;
-}
-
-function generateResearchSection(entry, category, level) {
-    return `
-Research Findings:
-- Primary Discovery: Main insights about ${entry}
-- Secondary Observations: Supporting evidence and patterns
-- Correlations: Related phenomena in ${category}
-- Impact Analysis: Effects on the field
-- Future Directions: Potential areas for further study
-`;
-}
-
-function generateConclusionsSection(entry, category, level) {
-    return `
-Conclusions:
-This analysis of ${entry} within ${category} reveals significant insights at level ${level} understanding.
-Key takeaways include theoretical implications, practical applications, and future research directions.
-`;
-}
-
-function generateContentBreakdown(entry, category, level) {
-    const details = [
-        'Basic overview and fundamental concepts',
-        'Intermediate analysis and key relationships',
-        'Advanced theoretical frameworks',
-        'Expert-level insights and complex interactions',
-        'Theoretical implications and speculative analyses',
-        'Classified information and restricted knowledge',
-        'Ultimate mysteries and fundamental questions'
-    ][level - 1];
-
-    return `
-1. Overview: ${details}
-2. Historical Context: Development and evolution
-3. Modern Understanding: Current state of knowledge
-4. Technical Analysis: Detailed examination
-5. Practical Implementation: Real-world applications
-`;
-}
-
-function generateEvidenceSection(entry, category, level) {
-    return `
-1. Primary Sources:
-   - Academic research
-   - Field studies
-   - Expert testimonies
-
-2. Secondary Sources:
-   - Analysis reports
-   - Literature reviews
-   - Case studies
-
-3. Supporting Documentation:
-   - Statistical data
-   - Empirical evidence
-   - Historical records
-`;
-}
-
-function formatResearchDocument(doc) {
-    return `
-${doc.title.toUpperCase()}
-Category: ${doc.category}
-Level: ${doc.level}
-
-INTRODUCTION
-${doc.introduction}
-
-MAIN CONTENT
-${doc.mainContent}
-
-METHODOLOGY
-${doc.methodology}
-
-EXAMPLES
-${doc.examples}
-
-RESEARCH FINDINGS
-${doc.research}
-
-CONCLUSIONS
-${doc.conclusions}
-`;
-}
-
-function generateDetailedFact(entry, category, level) {
-    const researchDoc = {
-        title: entry,
-        category: category,
-        level: level,
-        introduction: `Comprehensive analysis of ${entry} within the field of ${category}`,
-        mainContent: generateTopicSpecificContent(entry, category, level),
-        methodology: generateMethodologySection(category, level),
-        examples: generateExamplesSection(entry, category, level),
-        research: generateResearchSection(entry, category, level),
-        conclusions: generateConclusionsSection(entry, category, level)
-    };
-    
-    return formatResearchDocument(researchDoc);
-}
-
-function generatePanelContent(entry, category, level) {
-    const depth = ['Basic', 'Intermediate', 'Advanced', 'Expert', 'Theoretical', 'Classified', 'Ultimate'][level - 1];
-    return `
-${depth} Level Overview of ${entry}
-
-This ${depth.toLowerCase()}-level examination covers ${entry} within the context of ${category}.
-${level > 4 ? 'This represents specialized knowledge that few fully understand.' : 'This represents core knowledge in the field.'}
-
-Key Points:
-- Historical Context: How ${entry} emerged and evolved
-- Core Concepts: Main principles and frameworks
-- Current Understanding: Modern interpretations
-- Practical Applications: Real-world usage and implications
-
-${generateContentBreakdown(entry, category, level)}
-`;
+- Historical Context: The evolution of ${entry} within ${category}
+- Core Concepts: Fundamental principles and theories
+- Modern Developments: Recent trends and innovations
+- Practical Applications: Real-world implementations
+- Theoretical Implications: Impact on future studies of ${category}
+    `;
 }
 
 function generateIceberg() {
@@ -460,17 +249,8 @@ function showFact(entry, category, level, element) {
         panel.className = 'panel-content';
         
         const content = document.createElement('div');
-        content.textContent = generatePanelContent(entry, category, level);
+        content.textContent = generateTopicSpecificContent(entry, category, level);
         panel.appendChild(content);
-        
-        const downloadBtn = document.createElement('button');
-        downloadBtn.className = 'download-panel-btn';
-        downloadBtn.textContent = 'Download Research';
-        downloadBtn.onclick = (e) => {
-            e.stopPropagation();
-            downloadSingleEntryResearch(entry, category, level);
-        };
-        panel.appendChild(downloadBtn);
         
         element.parentNode.insertBefore(panel, element.nextSibling);
         
@@ -502,25 +282,24 @@ function downloadAllResearch() {
     const category = document.getElementById('categoryInput').value;
     if (!category) return;
     
-    let fullContent = `COMPLETE RESEARCH: ${category.toUpperCase()}\n\n`;
+    let fullContent = `COMPLETE RESEARCH ON ${category.toUpperCase()}\n\n`;
     
     const levels = document.querySelectorAll('.level');
     
     levels.forEach((levelDiv, index) => {
         const level = index + 1;
-        fullContent += `\n\n=== LEVEL ${level} ===\n\n`;
+        fullContent += `\n=== LEVEL ${level} ===\n`;
         
         const entries = levelDiv.querySelectorAll('.entries li');
         entries.forEach(entryItem => {
             const entry = entryItem.textContent;
             fullContent += `\n--- ${entry} ---\n`;
             fullContent += generateDetailedFact(entry, category, level);
-            fullContent += '\n\n';
         });
     });
     
     const blob = new Blob([fullContent], { type: 'text/plain;charset=utf-8' });
-    const url = window.URL.createObjectURL(blob);
+    const url = URL.createObjectURL(blob);
     
     const a = document.createElement('a');
     a.style.display = 'none';
