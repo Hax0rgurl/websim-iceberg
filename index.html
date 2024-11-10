@@ -1,4 +1,4 @@
-<html><head><base href="." target="_blank">
+<html><head><base href=".">
 <meta charset="UTF-8">
 <title>Iceberg Maker</title>
 <style>
@@ -161,6 +161,9 @@ button:hover {
     <input type="text" id="categoryInput" placeholder="e.g., Space Exploration">
     <button onclick="generateIceberg()">Generate</button>
     <div id="icebergChart" class="iceberg-chart"></div>
+    <button id="downloadAllBtn" class="download-btn" onclick="downloadAllResearch()" style="display: none;">
+        Download Complete Research
+    </button>
 </div>
 
 <div id="factModal" class="fact-modal">
@@ -437,27 +440,40 @@ function downloadResearch() {
     a.remove();
 }
 
-async function generateIceberg() {
+function downloadAllResearch() {
     const category = document.getElementById('categoryInput').value;
     if (!category) return;
     
-    const icebergChart = document.getElementById('icebergChart');
-    icebergChart.innerHTML = '<div class="loading"><div></div></div>';
-
     const topicData = generateTopicSpecificData(category);
-    const icebergData = Object.entries(topicData).map(([key, entries], index) => ({
-        level: index + 1,
-        entries: entries
-    }));
-
-    await new Promise(resolve => setTimeout(resolve, 1500));
-    displayIceberg(icebergData, category);
+    let fullContent = `COMPLETE RESEARCH: ${category.toUpperCase()}\n\n`;
+    
+    Object.entries(topicData).forEach(([levelKey, entries], index) => {
+        const level = index + 1;
+        fullContent += `\n\n=== LEVEL ${level} ===\n\n`;
+        
+        entries.forEach(entry => {
+            fullContent += `\n--- ${entry} ---\n`;
+            fullContent += generateDetailedFact(entry, category, level);
+            fullContent += '\n\n';
+        });
+    });
+    
+    const blob = new Blob([fullContent], { type: 'text/plain;charset=utf-8' });
+    const url = window.URL.createObjectURL(blob);
+    
+    const a = document.createElement('a');
+    a.style.display = 'none';
+    a.href = url;
+    a.download = `${category.replace(/[^a-z0-9]/gi, '_').toLowerCase()}_complete_research.txt`;
+    
+    document.body.appendChild(a);
+    a.click();
+    
+    window.URL.revokeObjectURL(url);
+    a.remove();
 }
 
-function closeModal() {
-    document.getElementById('factModal').style.display = 'none';
-}
-
+// Modify displayIceberg to show the download button
 function displayIceberg(icebergData, category) {
     const icebergChart = document.getElementById('icebergChart');
     icebergChart.innerHTML = '';
@@ -485,6 +501,9 @@ function displayIceberg(icebergData, category) {
         levelDiv.appendChild(entriesList);
         icebergChart.appendChild(levelDiv);
     });
+    
+    // Show the download all button
+    document.getElementById('downloadAllBtn').style.display = 'block';
 }
 
 // Close modal when clicking outside
