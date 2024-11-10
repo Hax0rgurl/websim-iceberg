@@ -1,4 +1,4 @@
-<html><head><base href=".">
+<!DOCTYPE html><html><head><base href=".">
 <meta charset="UTF-8">
 <title>Iceberg Maker</title>
 <style>
@@ -61,15 +61,7 @@ button:hover {
 }
 .level {
     margin-bottom: 20px;
-    opacity: 0;
-    transform: translateY(20px);
-    animation: fadeIn 0.5s forwards;
-}
-@keyframes fadeIn {
-    to {
-        opacity: 1;
-        transform: translateY(0);
-    }
+    overflow: hidden;
 }
 .level-title {
     font-size: 24px;
@@ -104,7 +96,7 @@ button:hover {
     padding: 0 15px;
 }
 .panel-content.active {
-    max-height: 500px;
+    max-height: 1000px;
     padding: 15px;
 }
 .download-panel-btn {
@@ -155,6 +147,35 @@ button:hover {
 .download-btn:hover {
     background: #27ae60;
 }
+@keyframes slideOpen {
+    from {
+        max-height: 0;
+        opacity: 0;
+        transform: translateX(-20px);
+    }
+    to {
+        max-height: 1000px;
+        opacity: 1;
+        transform: translateX(0);
+    }
+}
+.level {
+    overflow: hidden;
+    animation: slideOpen 0.8s ease-out forwards;
+}
+.entries {
+    overflow: hidden;
+}
+.entries li {
+    animation: slideOpen 0.5s ease-out forwards;
+    opacity: 0;
+}
+/* Stagger the animation of list items */
+.entries li:nth-child(1) { animation-delay: 0.1s; }
+.entries li:nth-child(2) { animation-delay: 0.2s; }
+.entries li:nth-child(3) { animation-delay: 0.3s; }
+.entries li:nth-child(4) { animation-delay: 0.4s; }
+.entries li:nth-child(5) { animation-delay: 0.5s; }
 </style>
 </head>
 <body>
@@ -164,43 +185,7 @@ button:hover {
     <p>Enter a category to generate an iceberg chart:</p>
     <input type="text" id="categoryInput" placeholder="e.g., Space Exploration">
     <button onclick="generateIceberg()">Generate</button>
-    <div id="icebergChart" class="iceberg-chart">
-    <style>
-    @keyframes slideOpen {
-        from {
-            max-height: 0;
-            opacity: 0;
-            transform: translateX(-20px);
-        }
-        to {
-            max-height: 1000px;
-            opacity: 1;
-            transform: translateX(0);
-        }
-    }
-    
-    .level {
-        overflow: hidden;
-        animation: slideOpen 0.8s ease-out forwards;
-    }
-    
-    .entries {
-        overflow: hidden;
-    }
-    
-    .entries li {
-        animation: slideOpen 0.5s ease-out forwards;
-        opacity: 0;
-    }
-    
-    /* Stagger the animation of list items */
-    .entries li:nth-child(1) { animation-delay: 0.1s; }
-    .entries li:nth-child(2) { animation-delay: 0.2s; }
-    .entries li:nth-child(3) { animation-delay: 0.3s; }
-    .entries li:nth-child(4) { animation-delay: 0.4s; }
-    .entries li:nth-child(5) { animation-delay: 0.5s; }
-    </style>
-</div>
+    <div id="icebergChart" class="iceberg-chart"></div>
     <button id="downloadAllBtn" class="download-btn" onclick="downloadAllResearch()" style="display: none;">
         Download Complete Research
     </button>
@@ -237,10 +222,6 @@ Key Points:
     `;
 }
 
-function generateTopicSpecificContent(entry, category, level) {
-    return generateDetailedFact(entry, category, level);
-}
-
 function generateIceberg() {
     const category = document.getElementById('categoryInput').value;
     if (!category) return;
@@ -255,85 +236,77 @@ function generateIceberg() {
 }
 
 function showFact(entry, category, level, element) {
-    document.querySelectorAll('.panel-content.active').forEach(panel => {
-        if (panel !== element.nextElementSibling) {
-            panel.classList.remove('active');
-        }
-    });
-    
     if (!element.nextElementSibling?.classList.contains('panel-content')) {
         const panel = document.createElement('div');
         panel.className = 'panel-content';
-        
+
         const content = document.createElement('div');
         content.textContent = generateTopicSpecificContent(entry, category, level);
         panel.appendChild(content);
-        
+
         element.parentNode.insertBefore(panel, element.nextSibling);
-        
-        panel.offsetHeight;
-        panel.classList.add('active');
-    } else {
-        element.nextElementSibling.classList.toggle('active');
     }
+
+    element.nextElementSibling.classList.toggle('active');
+}
+
+function generateTopicSpecificContent(entry, category, level) {
+    return generateDetailedFact(entry, category, level);
 }
 
 function downloadSingleEntryResearch(entry, category, level) {
     const content = generateDetailedFact(entry, category, level);
     const blob = new Blob([content], { type: 'text/plain;charset=utf-8' });
-    const url = window.URL.createObjectURL(blob);
-    
+    const url = URL.createObjectURL(blob);
+
     const a = document.createElement('a');
     a.style.display = 'none';
     a.href = url;
     a.download = `${entry.replace(/[^a-z0-9]/gi, '_').toLowerCase()}_research.txt`;
-    
+
     document.body.appendChild(a);
     a.click();
-    
-    window.URL.revokeObjectURL(url);
+
+    URL.revokeObjectURL(url);
     a.remove();
 }
 
 function downloadAllResearch() {
     const category = document.getElementById('categoryInput').value;
     if (!category) return;
-    
+
     let fullContent = `COMPLETE RESEARCH ON ${category.toUpperCase()}\n\n`;
-    
-    const levels = document.querySelectorAll('.level');
-    
-    levels.forEach((levelDiv, index) => {
-        const level = index + 1;
-        fullContent += `\n=== LEVEL ${level} ===\n`;
-        
-        const entries = levelDiv.querySelectorAll('.entries li');
-        entries.forEach(entryItem => {
-            const entry = entryItem.textContent;
-            fullContent += `\n--- ${entry} ---\n`;
-            fullContent += generateDetailedFact(entry, category, level);
-        });
+
+    const entries = document.querySelectorAll('.entries li');
+    entries.forEach((item) => {
+        const level = item.closest('.level').querySelector('.level-title').textContent;
+        const entry = item.textContent;
+        const levelNumber = parseInt(level.replace('Level ', ''));
+        fullContent += `\n=== ${level.toUpperCase()} ===\n`;
+        fullContent += `\n--- ${entry} ---\n`;
+        const content = generateDetailedFact(entry, category, levelNumber);
+        fullContent += content + '\n';
     });
-    
+
     const blob = new Blob([fullContent], { type: 'text/plain;charset=utf-8' });
     const url = URL.createObjectURL(blob);
-    
+
     const a = document.createElement('a');
     a.style.display = 'none';
     a.href = url;
     a.download = `${category.replace(/[^a-z0-9]/gi, '_').toLowerCase()}_complete_research.txt`;
-    
+
     document.body.appendChild(a);
     a.click();
-    
-    window.URL.revokeObjectURL(url);
+
+    URL.revokeObjectURL(url);
     a.remove();
 }
 
 function displayIceberg(icebergData, category) {
     const icebergChart = document.getElementById('icebergChart');
     icebergChart.innerHTML = '';
-    
+
     icebergData.forEach((levelData, index) => {
         const levelDiv = document.createElement('div');
         levelDiv.className = 'level';
@@ -346,7 +319,7 @@ function displayIceberg(icebergData, category) {
 
         const entriesList = document.createElement('ul');
         entriesList.className = 'entries';
-        
+
         levelData.entries.forEach((entry, idx) => {
             const listItem = document.createElement('li');
             listItem.textContent = entry;
@@ -358,7 +331,7 @@ function displayIceberg(icebergData, category) {
         levelDiv.appendChild(entriesList);
         icebergChart.appendChild(levelDiv);
     });
-    
+
     document.getElementById('downloadAllBtn').style.display = 'block';
 }
 
