@@ -32,6 +32,9 @@ h1 {
     margin-bottom: 10px;
     text-shadow: 2px 2px 4px rgba(0,0,0,0.5);
 }
+p {
+    font-size: 18px;
+}
 input[type="text"] {
     padding: 10px;
     font-size: 18px;
@@ -58,18 +61,11 @@ button:hover {
     margin: 50px auto;
     width: 90%;
     max-width: 800px;
+    text-align: left;
 }
 .level {
     margin-bottom: 20px;
-    opacity: 0;
-    transform: translateY(20px);
-    animation: fadeIn 0.5s forwards;
-}
-@keyframes fadeIn {
-    to {
-        opacity: 1;
-        transform: translateY(0);
-    }
+    overflow: hidden;
 }
 .level-title {
     font-size: 24px;
@@ -97,51 +93,17 @@ button:hover {
 .panel-content {
     max-height: 0;
     overflow: hidden;
-    transition: max-height 0.3s ease-out;
-    background: rgba(0, 0, 0, 0.3);
+    transition: max-height 0.5s ease-out, padding 0.5s ease-out;
+    background: rgba(0, 0, 0, 0.5);
     margin-top: 10px;
     border-radius: 5px;
+    padding: 0 15px;
 }
 .panel-content.active {
     max-height: 1000px;
     padding: 15px;
 }
-.download-panel-btn {
-    background: #2ecc71;
-    color: white;
-    padding: 5px 10px;
-    border: none;
-    border-radius: 3px;
-    cursor: pointer;
-    margin-top: 10px;
-    font-size: 14px;
-}
-.download-panel-btn:hover {
-    background: #27ae60;
-}
-.loading {
-    display: inline-block;
-    position: relative;
-    width: 80px;
-    height: 80px;
-}
-.loading div {
-    box-sizing: border-box;
-    display: block;
-    position: absolute;
-    width: 64px;
-    height: 64px;
-    margin: 8px;
-    border: 8px solid #fff;
-    border-radius: 50%;
-    animation: loading 1.2s cubic-bezier(0.5, 0, 0.5, 1) infinite;
-    border-color: #fff transparent transparent transparent;
-}
-@keyframes loading {
-    0% { transform: rotate(0deg); }
-    100% { transform: rotate(360deg); }
-}
-.download-btn {
+.download-btn, .download-panel-btn {
     background: #2ecc71;
     color: white;
     padding: 10px 20px;
@@ -151,9 +113,40 @@ button:hover {
     margin-top: 15px;
     transition: background 0.3s;
 }
-.download-btn:hover {
+.download-btn:hover, .download-panel-btn:hover {
     background: #27ae60;
 }
+@keyframes slideOpen {
+    from {
+        max-height: 0;
+        opacity: 0;
+        transform: translateX(-20px);
+    }
+    to {
+        max-height: 1000px;
+        opacity: 1;
+        transform: translateX(0);
+    }
+}
+.level {
+    animation: slideOpen 0.8s ease-out forwards;
+}
+@keyframes fadeIn {
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+.entries li {
+    opacity: 0;
+    transform: translateY(20px);
+    animation: fadeIn 0.5s forwards;
+}
+.entries li:nth-child(1) { animation-delay: 0.1s; }
+.entries li:nth-child(2) { animation-delay: 0.2s; }
+.entries li:nth-child(3) { animation-delay: 0.3s; }
+.entries li:nth-child(4) { animation-delay: 0.4s; }
+.entries li:nth-child(5) { animation-delay: 0.5s; }
 </style>
 </head>
 <body>
@@ -163,48 +156,11 @@ button:hover {
     <p>Enter a category to generate an iceberg chart:</p>
     <input type="text" id="categoryInput" placeholder="e.g., Space Exploration">
     <button onclick="generateIceberg()">Generate</button>
-    <div id="icebergChart" class="iceberg-chart">
-    <style>
-    @keyframes slideOpen {
-        from {
-            max-height: 0;
-            opacity: 0;
-            transform: translateX(-20px);
-        }
-        to {
-            max-height: 1000px;
-            opacity: 1;
-            transform: translateX(0);
-        }
-    }
-    
-    .level {
-        overflow: hidden;
-        animation: slideOpen 0.8s ease-out forwards;
-    }
-    
-    .entries {
-        overflow: hidden;
-    }
-    
-    .entries li {
-        animation: slideOpen 0.5s ease-out forwards;
-        opacity: 0;
-    }
-    
-    /* Stagger the animation of list items */
-    .entries li:nth-child(1) { animation-delay: 0.1s; }
-    .entries li:nth-child(2) { animation-delay: 0.2s; }
-    .entries li:nth-child(3) { animation-delay: 0.3s; }
-    .entries li:nth-child(4) { animation-delay: 0.4s; }
-    .entries li:nth-child(5) { animation-delay: 0.5s; }
-    </style>
-</div>
+    <div id="icebergChart" class="iceberg-chart"></div>
     <button id="downloadAllBtn" class="download-btn" onclick="downloadAllResearch()" style="display: none;">
         Download Complete Research
     </button>
 </div>
-
 <script>
 function generateTopicSpecificData(category) {
     return {
@@ -436,7 +392,7 @@ ${generateContentBreakdown(entry, category, level)}
 }
 
 function generateIceberg() {
-    const category = document.getElementById('categoryInput').value;
+    const category = document.getElementById('categoryInput').value.trim();
     if (!category) return;
 
     const topicData = generateTopicSpecificData(category);
@@ -455,7 +411,7 @@ function showFact(entry, category, level, element) {
         }
     });
 
-    if (!element.nextElementSibling?.classList.contains('panel-content')) {
+    if (!element.nextElementSibling || !element.nextElementSibling.classList.contains('panel-content')) {
         const panel = document.createElement('div');
         panel.className = 'panel-content';
 
@@ -499,7 +455,7 @@ function downloadSingleEntryResearch(entry, category, level) {
 }
 
 function downloadAllResearch() {
-    const category = document.getElementById('categoryInput').value;
+    const category = document.getElementById('categoryInput').value.trim();
     if (!category) return;
 
     let fullContent = `COMPLETE RESEARCH: ${category.toUpperCase()}\n\n`;
@@ -523,7 +479,6 @@ function downloadAllResearch() {
     const url = window.URL.createObjectURL(blob);
 
     const a = document.createElement('a');
-    a.style.display = 'none';
     a.href = url;
     a.download = `${category.replace(/[^a-z0-9]/gi, '_').toLowerCase()}_complete_research.txt`;
 
@@ -568,7 +523,7 @@ function displayIceberg(icebergData, category) {
 window.onclick = function(event) {
     const panels = document.querySelectorAll('.panel-content');
     panels.forEach(panel => {
-        if (event.target === panel) {
+        if (event.target !== panel && !panel.contains(event.target)) {
             panel.classList.remove('active');
         }
     });
