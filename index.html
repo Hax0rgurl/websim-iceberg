@@ -148,6 +148,7 @@ button:hover {
 .entries li:nth-child(4) { animation-delay: 0.4s; }
 .entries li:nth-child(5) { animation-delay: 0.5s; }
 </style>
+<script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
 </head>
 <body>
 <div class="overlay"></div>
@@ -165,243 +166,128 @@ button:hover {
 function generateTopicSpecificData(category) {
     return {
         "level1": [
-            `Most popular ${category} examples`,
-            `Basic ${category} concepts`,
-            `Common ${category} terminology`,
-            `Mainstream ${category} topics`,
-            `Well-known ${category} cases`
+            `${category} Example 1`,
+            `${category} Example 2`,
+            `${category} Example 3`
         ],
         "level2": [
-            `Lesser-known ${category} examples`,
-            `Intermediate ${category} theories`,
-            `Historical ${category} developments`,
-            `Notable ${category} researchers`,
-            `${category} methodology basics`
+            `${category} Example 4`,
+            `${category} Example 5`,
+            `${category} Example 6`
         ],
         "level3": [
-            `Advanced ${category} theories`,
-            `Complex ${category} concepts`,
-            `Critical analysis of ${category}`,
-            `Recent ${category} debates`,
-            `Innovations in ${category}`
+            `${category} Example 7`,
+            `${category} Example 8`,
+            `${category} Example 9`
         ],
         "level4": [
-            `Expert-level ${category} insights`,
-            `In-depth ${category} explorations`,
-            `Foundational ${category} research`,
-            `Scholarly contributions to ${category}`,
-            `Controversial ${category} topics`
+            `${category} Example 10`,
+            `${category} Example 11`,
+            `${category} Example 12`
         ],
         "level5": [
-            `Conspiracies in the ${category}`,
-            `Mysteries surrounding ${category}`,
-            `Under-explored areas in ${category}`,
-            `Speculative aspects of ${category}`,
-            `Unknown variables in ${category}`
+            `${category} Example 13`,
+            `${category} Example 14`,
+            `${category} Example 15`
         ],
         "level6": [
-            `Classified ${category} information`,
-            `Secretive ${category} practices`,
-            `Restricted ${category} studies`,
-            `Theoretical ${category} models`,
-            `Unknown ${category} potentials`
+            `${category} Example 16`,
+            `${category} Example 17`,
+            `${category} Example 18`
         ],
         "level7": [
-            `Ultimate mysteries of ${category}`,
-            `Unresolved ${category} dilemmas`,
-            `Last frontiers in ${category}`,
-            `Theoretical extremes in ${category}`,
-            `Fundamental secrets of ${category}`
+            `${category} Example 19`,
+            `${category} Example 20`,
+            `${category} Example 21`
         ]
     };
 }
 
-function generateContentBreakdown(entry, category, level) {
-    const details = [
-        'Basic overview and fundamental concepts',
-        'Intermediate analysis and key relationships',
-        'Advanced theoretical frameworks',
-        'Expert-level insights and complex interactions',
-        'Theoretical implications and speculative analyses',
-        'Classified information and restricted knowledge',
-        'Ultimate mysteries and fundamental questions'
-    ][level - 1];
-
-    return `
-1. Overview: ${details}
-2. Historical Context: Development and evolution
-3. Modern Understanding: Current state of knowledge
-4. Technical Analysis: Detailed examination
-5. Practical Implementation: Real-world applications
-    `;
-}
-
-function generateEvidenceSection(entry, category, level) {
-    return `
-1. Primary Sources:
-   - Academic research
-   - Field studies
-   - Expert testimonies
-
-2. Secondary Sources:
-   - Analysis reports
-   - Literature reviews
-   - Case studies
-
-3. Supporting Documentation:
-   - Statistical data
-   - Empirical evidence
-   - Historical records
-    `;
-}
-
-function generateMethodologySection(category, level) {
-    const methodologies = [
-        'Standard research practices',
-        'Advanced analytical techniques',
-        'Specialized research protocols',
-        'Cutting-edge investigative methods',
-        'Theoretical modeling approaches',
-        'Classified research procedures',
-        'Ultimate research paradigms'
-    ][level - 1];
-
-    return `
-Methodology:
-This research utilizes ${methodologies} appropriate for level ${level} investigation in ${category}.
-- Primary research methods
-- Data collection techniques
-- Analysis frameworks
-- Validation procedures
-- Quality control measures
-    `;
-}
-
-function generateExamplesSection(entry, category, level) {
-    return `
-Examples and Case Studies:
-1. Primary Example: ${entry} in practical application
-2. Historical Case: Notable historical instance of ${entry}
-3. Modern Application: Current implementation in ${category}
-4. Theoretical Model: Conceptual framework analysis
-5. Future Projection: Potential developments and implications
-    `;
-}
-
-function generateResearchSection(entry, category, level) {
-    return `
-Research Findings:
-- Primary Discovery: Main insights about ${entry}
-- Secondary Observations: Supporting evidence and patterns
-- Correlations: Related phenomena in ${category}
-- Impact Analysis: Effects on the field
-- Future Directions: Potential areas for further study
-    `;
-}
-
-function generateConclusionsSection(entry, category, level) {
-    return `
-Conclusions:
-This analysis of ${entry} within ${category} reveals significant insights at level ${level} understanding.
-Key takeaways include theoretical implications, practical applications, and future research directions.
-    `;
-}
-
-function formatResearchDocument(doc) {
-    return `
-${doc.title.toUpperCase()}
-Category: ${doc.category}
-Level: ${doc.level}
-
-INTRODUCTION
-${doc.introduction}
-
-MAIN CONTENT
-${doc.mainContent}
-
-METHODOLOGY
-${doc.methodology}
-
-EXAMPLES
-${doc.examples}
-
-RESEARCH FINDINGS
-${doc.research}
-
-CONCLUSIONS
-${doc.conclusions}
-    `;
-}
-
-function generateDetailedFact(entry, category, level) {
-    const researchDoc = {
-        title: entry,
-        category: category,
-        level: level,
-        introduction: `Comprehensive analysis of ${entry} within the field of ${category}`,
-        mainContent: generateTopicSpecificContent(entry, category, level),
-        methodology: generateMethodologySection(category, level),
-        examples: generateExamplesSection(entry, category, level),
-        research: generateResearchSection(entry, category, level),
-        conclusions: generateConclusionsSection(entry, category, level)
+function generateTopicSpecificContent(entry, category, level) {
+    const levelTitles = {
+        1: 'Level 1: Surface',
+        2: 'Level 2: Subsurface',
+        3: 'Level 3: Deep',
+        4: 'Level 4: Expert Level',
+        5: 'Level 5: Speculative/Theoretical Level',
+        6: 'Level 6: Classified Level',
+        7: 'Level 7: Ultimate Mysteries Level'
     };
 
-    return formatResearchDocument(researchDoc);
-}
+    const descriptions = {
+        1: `Provide a vivid and sensory-driven description of ${entry}, emphasizing details that bring the scene to life.`,
+        2: `Offer a more detailed analysis of ${entry}, focusing on its background and lesser-known aspects.`,
+        3: `Present an advanced narrative involving ${entry}, exploring its complexities and contradictions.`,
+        4: `Provide an in-depth exploration of ${entry}, including its historical significance and influence.`,
+        5: `Explore speculative theories about ${entry}, focusing on mysteries or unexplained phenomena.`,
+        6: `Delve into secretive or obscure aspects of ${entry}, focusing on partially known or unverified details.`,
+        7: `Investigate the ultimate, unresolved aspects of ${entry}, delving into its most mysterious characteristics.`
+    };
 
-function generateTopicSpecificContent(entry, category, level) {
-    const depth = ['Basic', 'Intermediate', 'Advanced', 'Expert', 'Theoretical', 'Classified', 'Ultimate'][level - 1];
-    return `
-${depth} Analysis of ${entry}:
+    const philosophicalInsights = {
+        1: `Reflect on what ${entry} represents symbolically about society or the human condition.`,
+        2: `Dive deeper into how ${entry} reflects on human psychology and cultural shifts.`,
+        3: `Discuss how ${entry} challenges our understanding and perspectives.`,
+        4: `Analyze controversial discussions and expert opinions surrounding ${entry}.`,
+        5: `Consider how ${entry} makes us question our reality and what we know.`,
+        6: `Contemplate the implications of secrecy surrounding ${entry}, and what it reveals about knowledge and power.`,
+        7: `Ponder the fundamental secrets of ${entry} and how it challenges our understanding of existence.`
+    };
 
-This comprehensive examination delves into ${entry} as it relates to ${category}. 
-At level ${level} of understanding, this topic represents ${depth.toLowerCase()} knowledge that ${level > 4 ? 'few people fully grasp' : 'is important to the field'}.
+    const aiPrompts = {
+        1: [
+            `Describe a detailed visual scene of ${entry}, focusing on specific features.`,
+            `Highlight an atmospheric aspect of ${entry}, like lighting or mood.`,
+            `Create a different angle or representation of ${entry} that evokes a distinct feeling.`
+        ],
+        2: [
+            `Show ${entry} in an evolving state or contrast it with an earlier version.`,
+            `Include visual prompts focusing on the environment or context around ${entry}.`,
+            `Highlight unique patterns or symbols related to ${entry}.`
+        ],
+        3: [
+            `Create a visual scene that captures the intricate details of ${entry}.`,
+            `Focus on dramatic contrasts or unusual perspectives of ${entry} to highlight depth.`,
+            `Provide prompts that evoke the complexity and subtleties of ${entry}.`
+        ],
+        4: [
+            `Illustrate a detailed visual involving multiple facets of ${entry}.`,
+            `Highlight a controversial or lesser-seen aspect of ${entry}.`,
+            `Generate imagery that includes symbolic elements reflecting ${entry}'s influence.`
+        ],
+        5: [
+            `Visualize speculative or surreal versions of ${entry}.`,
+            `Highlight mysterious elements of ${entry} in a visually striking way.`,
+            `Create an illustration that evokes a sense of the unknown or uncanny around ${entry}.`
+        ],
+        6: [
+            `Depict ${entry} in a mysterious, partially obscured way.`,
+            `Highlight secrecy using elements like shadows or symbols of authority related to ${entry}.`,
+            `Create a visual with a hint of conspiracy or hidden truth about ${entry}.`
+        ],
+        7: [
+            `Visualize ${entry} with surreal or otherworldly elements, challenging perception.`,
+            `Highlight existential or reality-defying aspects of ${entry} in a compelling way.`,
+            `Create imagery that evokes deep philosophical reflection on ${entry}, pushing imagination boundaries.`
+        ]
+    };
 
-Key Points:
-- Historical Development: The evolution and emergence of ${entry} in ${category}
-- Core Concepts: Fundamental principles and theoretical frameworks
-- Current Understanding: Modern interpretations and recent developments
-- Practical Applications: Real-world implementations and use cases
-- Critical Analysis: Scholarly debate and academic discourse
-- Future Implications: Potential developments and emerging theories
+    const content = `
+### ${levelTitles[level]}
 
-Detailed Breakdown:
-${generateContentBreakdown(entry, category, level)}
+**1. ${entry}**
 
-Supporting Evidence:
-${generateEvidenceSection(entry, category, level)}
-    `;
-}
+- **Description**: 
+  ${descriptions[level]}
 
-function generatePanelContent(entry, category, level) {
-    const depth = ['Basic', 'Intermediate', 'Advanced', 'Expert', 'Theoretical', 'Classified', 'Ultimate'][level - 1];
-    return `
-${depth} Level Overview of ${entry}
+- **Philosophical Insights**: 
+  ${philosophicalInsights[level]}
 
-This ${depth.toLowerCase()}-level examination covers ${entry} within the context of ${category}.
-${level > 4 ? 'This represents specialized knowledge that few fully understand.' : 'This represents core knowledge in the field.'}
+- **AI Image Generation Prompts**:
+${aiPrompts[level].map(prompt => `  - ${prompt}`).join('\n')}
+`;
 
-Key Points:
-- Historical Context: How ${entry} emerged and evolved
-- Core Concepts: Main principles and frameworks
-- Current Understanding: Modern interpretations
-- Practical Applications: Real-world usage and implications
-
-${generateContentBreakdown(entry, category, level)}
-    `;
-}
-
-function generateIceberg() {
-    const category = document.getElementById('categoryInput').value.trim();
-    if (!category) return;
-
-    const topicData = generateTopicSpecificData(category);
-    const icebergData = Object.entries(topicData).map(([level, entries], index) => ({
-        level: index + 1,
-        entries: entries
-    }));
-
-    displayIceberg(icebergData, category);
+    return content;
 }
 
 function showFact(entry, category, level, element) {
@@ -415,9 +301,9 @@ function showFact(entry, category, level, element) {
         const panel = document.createElement('div');
         panel.className = 'panel-content';
 
-        const content = document.createElement('div');
-        content.textContent = generatePanelContent(entry, category, level);
-        panel.appendChild(content);
+        const contentDiv = document.createElement('div');
+        contentDiv.innerHTML = marked.parse(generateTopicSpecificContent(entry, category, level));
+        panel.appendChild(contentDiv);
 
         const downloadBtn = document.createElement('button');
         downloadBtn.className = 'download-panel-btn';
@@ -437,9 +323,67 @@ function showFact(entry, category, level, element) {
     }
 }
 
+function generateIceberg() {
+    const category = document.getElementById('categoryInput').value.trim();
+    if (!category) return;
+
+    const topicData = generateTopicSpecificData(category);
+    const icebergData = Object.entries(topicData).map(([levelKey, entries]) => ({
+        level: parseInt(levelKey.replace('level', '')),
+        entries: entries
+    }));
+
+    displayIceberg(icebergData, category);
+}
+
+function displayIceberg(icebergData, category) {
+    const icebergChart = document.getElementById('icebergChart');
+    icebergChart.innerHTML = '';
+
+    icebergData.forEach(levelData => {
+        const levelDiv = document.createElement('div');
+        levelDiv.className = 'level';
+
+        const levelTitle = document.createElement('h2');
+        levelTitle.className = 'level-title';
+        levelTitle.textContent = `Level ${levelData.level} - ${getLevelTitle(levelData.level)}`;
+        levelDiv.appendChild(levelTitle);
+
+        const entriesList = document.createElement('ul');
+        entriesList.className = 'entries';
+
+        levelData.entries.forEach(entry => {
+            const entryItem = document.createElement('li');
+            entryItem.textContent = entry;
+            entryItem.onclick = () => showFact(entry, category, levelData.level, entryItem);
+            entriesList.appendChild(entryItem);
+        });
+
+        levelDiv.appendChild(entriesList);
+        icebergChart.appendChild(levelDiv);
+    });
+
+    document.getElementById('downloadAllBtn').style.display = 'block';
+}
+
+function getLevelTitle(level) {
+    const levelTitles = {
+        1: 'Basic Understanding',
+        2: 'Intermediate Understanding',
+        3: 'Advanced Understanding',
+        4: 'Expert Level',
+        5: 'Speculative/Theoretical Level',
+        6: 'Classified Level',
+        7: 'Ultimate Mysteries Level'
+    };
+    return levelTitles[level] || '';
+}
+
 function downloadSingleEntryResearch(entry, category, level) {
-    const content = generateDetailedFact(entry, category, level);
-    const blob = new Blob([content], { type: 'text/plain;charset=utf-8' });
+    const content = generateTopicSpecificContent(entry, category, level);
+    const plainTextContent = content.replace(/[#*]/g, '').replace(/\n{2,}/g, '\n');
+
+    const blob = new Blob([plainTextContent], { type: 'text/plain;charset=utf-8' });
     const url = window.URL.createObjectURL(blob);
 
     const a = document.createElement('a');
@@ -470,19 +414,18 @@ function downloadAllResearch() {
         entries.forEach(entryItem => {
             const entry = entryItem.textContent;
             fullContent += `\n--- ${entry} ---\n`;
-            fullContent += generateDetailedFact(entry, category, level);
+            fullContent += generateTopicSpecificContent(entry, category, level);
             fullContent += '\n\n';
         });
-    // Create a Blob from the content
+    });
+
     const blob = new Blob([fullContent], { type: 'text/plain;charset=utf-8' });
 
-    // Create a link to initiate the download without appending to the DOM
     const url = window.URL.createObjectURL(blob);
     const a = document.createElement('a');
     a.href = url;
     a.download = `${category.replace(/[^a-z0-9]/gi, '_').toLowerCase()}_complete_research.txt`;
 
-    // Trigger the download and revoke the object URL to free memory
     a.click();
     window.URL.revokeObjectURL(url);
 }
