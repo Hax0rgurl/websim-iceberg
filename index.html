@@ -1,389 +1,176 @@
-<html><head><base href="." target="_blank">
-<meta charset="UTF-8">
-<title>Iceberg Maker</title>
-<style>
-body {
-    margin: 0;
-    padding: 0;
-    background-image: url('/iceberg.jpg');
-    background-size: cover;
-    background-position: center;
-    font-family: Arial, sans-serif;
-    color: #fff;
-    text-align: center;
-    min-height: 100vh;
-}
-.overlay {
-    background: rgba(0, 0, 50, 0.6);
-    position: fixed;
-    top: 0;
-    left: 0;
-    width: 100%;
-    height: 100%;
-    z-index: 1;
-}
-.container {
-    position: relative;
-    z-index: 2;
-    padding: 50px 20px;
-}
-h1 {
-    font-size: 48px;
-    margin-bottom: 10px;
-    text-shadow: 2px 2px 4px rgba(0,0,0,0.5);
-}
-input[type="text"] {
-    padding: 10px;
-    font-size: 18px;
-    width: 300px;
-    border: none;
-    border-radius: 5px;
-    margin-top: 20px;
-}
-button {
-    padding: 10px 20px;
-    font-size: 18px;
-    margin-left: 10px;
-    border: none;
-    border-radius: 5px;
-    background-color: #4A90E2;
-    color: #fff;
-    cursor: pointer;
-    transition: background-color 0.3s;
-}
-button:hover {
-    background-color: #357ABD;
-}
-.iceberg-chart {
-    margin: 50px auto;
-    width: 90%;
-    max-width: 800px;
-}
-.level {
-    margin-bottom: 20px;
-    opacity: 0;
-    transform: translateY(20px);
-    animation: fadeIn 0.5s forwards;
-}
-@keyframes fadeIn {
-    to {
-        opacity: 1;
-        transform: translateY(0);
-    }
-}
-.level-title {
-    font-size: 24px;
-    margin-bottom: 10px;
-    text-decoration: underline;
-    text-shadow: 1px 1px 2px rgba(0,0,0,0.5);
-}
-.entries {
-    list-style: none;
-    padding: 0;
-}
-.entries li {
-    background: rgba(255, 255, 255, 0.1);
-    padding: 10px;
-    margin-bottom: 5px;
-    border-radius: 5px;
-    transition: all 0.3s;
-    cursor: pointer;
-}
-.entries li:hover {
-    background: rgba(255, 255, 255, 0.2);
-    transform: scale(1.02);
-}
-.loading {
-    display: inline-block;
-    position: relative;
-    width: 80px;
-    height: 80px;
-}
-.loading div {
-    box-sizing: border-box;
-    display: block;
-    position: absolute;
-    width: 64px;
-    height: 64px;
-    margin: 8px;
-    border: 8px solid #fff;
-    border-radius: 50%;
-    animation: loading 1.2s cubic-bezier(0.5, 0, 0.5, 1) infinite;
-    border-color: #fff transparent transparent transparent;
-}
-@keyframes loading {
-    0% { transform: rotate(0deg); }
-    100% { transform: rotate(360deg); }
-}
-.fact-modal {
-    display: none;
-    position: fixed;
-    top: 50%;
-    left: 50%;
-    transform: translate(-50%, -50%);
-    background: rgba(0, 20, 40, 0.95);
-    padding: 20px;
-    border-radius: 10px;
-    z-index: 3;
-    max-width: 80%;
-    width: 500px;
-}
-.fact-modal h3 {
-    margin-top: 0;
-}
-.fact-modal .close-btn {
-    position: absolute;
-    right: 10px;
-    top: 10px;
-    cursor: pointer;
-    font-size: 24px;
-}
-.download-btn {
-    background: #2ecc71;
-    color: white;
-    padding: 10px 20px;
-    border: none;
-    border-radius: 5px;
-    cursor: pointer;
-    margin-top: 15px;
-    transition: background 0.3s;
-}
-.download-btn:hover {
-    background: #27ae60;
-}
-</style>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Iceberg Maker</title>
+    <style>
+        body {
+            margin: 0;
+            padding: 0;
+            background-image: url('/iceberg.jpg');
+            background-size: cover;
+            background-position: center;
+            font-family: Arial, sans-serif;
+            color: #fff;
+            text-align: center;
+        }
+        .overlay {
+            background: rgba(0, 0, 50, 0.6);
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+        }
+        .container {
+            position: relative;
+            z-index: 2;
+            padding-top: 50px;
+        }
+        h1 {
+            font-size: 48px;
+            margin-bottom: 10px;
+        }
+        input[type="text"] {
+            padding: 10px;
+            font-size: 18px;
+            width: 300px;
+            border: none;
+            border-radius: 5px;
+            margin-top: 20px;
+        }
+        button {
+            padding: 10px 20px;
+            font-size: 18px;
+            margin-left: 10px;
+            border: none;
+            border-radius: 5px;
+            background-color: #4A90E2;
+            color: #fff;
+            cursor: pointer;
+        }
+        .iceberg-chart {
+            margin: 50px auto;
+            width: 80%;
+            max-width: 800px;
+        }
+        .level {
+            margin-bottom: 20px;
+        }
+        .level-title {
+            font-size: 24px;
+            margin-bottom: 10px;
+            text-decoration: underline;
+        }
+        .entries {
+            list-style: none;
+            padding: 0;
+        }
+        .entries li {
+            background: rgba(255, 255, 255, 0.1);
+            padding: 10px;
+            margin-bottom: 5px;
+            border-radius: 5px;
+            transition: background 0.3s;
+        }
+        .entries li:hover {
+            background: rgba(255, 255, 255, 0.2);
+        }
+    </style>
 </head>
 <body>
-<div class="overlay"></div>
-<div class="container">
-    <h1>Iceberg Maker</h1>
-    <p>Enter a category to generate an iceberg chart:</p>
-    <input type="text" id="categoryInput" placeholder="e.g., Space Exploration">
-    <button onclick="generateIceberg()">Generate</button>
-    <div id="icebergChart" class="iceberg-chart"></div>
-</div>
+    <div class="overlay"></div>
+    <div class="container">
+        <h1>Iceberg Maker</h1>
+        <p>Enter a category to generate an iceberg chart:</p>
+        <input type="text" id="categoryInput" placeholder="e.g., Space Exploration">
+        <button onclick="generateIceberg()">Generate</button>
+        <div id="icebergChart" class="iceberg-chart"></div>
+    </div>
+    <script>
+        async function generateIceberg() {
+            const category = document.getElementById('categoryInput').value;
+            if (!category) return;
+            const icebergChart = document.getElementById('icebergChart');
+            icebergChart.innerHTML = '<p>Loading...</p>';
 
-<div id="factModal" class="fact-modal">
-    <span class="close-btn" onclick="closeModal()">&times;</span>
-    <h3 id="factTitle"></h3>
-    <p id="factContent"></p>
-    <button class="download-btn" onclick="downloadResearch()">Download Research</button>
-</div>
+            const levels = 7;
+            let icebergData = [];
 
-<script>
-const mockData = {
-    "level1": [
-        "Basic surface-level knowledge",
-        "Common facts and information",
-        "Widely known aspects",
-        "Popular cultural references",
-        "Mainstream understanding"
-    ],
-    "level2": [
-        "Slightly deeper knowledge",
-        "Less common facts",
-        "Intermediate concepts",
-        "Secondary information",
-        "Developing theories"
-    ],
-    "level3": [
-        "Advanced understanding",
-        "Specialized knowledge",
-        "Technical details",
-        "Historical connections",
-        "Complex relationships"
-    ],
-    "level4": [
-        "Expert-level information",
-        "Obscure facts",
-        "Detailed analysis",
-        "Hidden connections",
-        "Rare documents"
-    ],
-    "level5": [
-        "Conspiracy theories",
-        "Unexplained phenomena",
-        "Lost information",
-        "Controversial topics",
-        "Mysterious events"
-    ],
-    "level6": [
-        "Forbidden knowledge",
-        "Classified information",
-        "Ancient secrets",
-        "Unknown discoveries",
-        "Theoretical concepts"
-    ],
-    "level7": [
-        "Ultimate mysteries",
-        "Deepest secrets",
-        "Unexplored territories",
-        "Final revelations",
-        "Ultimate truth"
-    ]
-};
+            for (let level = 1; level <= levels; level++) {
+                const prompt = `List 5 obscure facts about ${category} that would belong on level ${level} of an iceberg chart. Provide brief descriptions.`;
 
-const mockFacts = {
-    generateFact: (entry, category) => {
-        const levelDescriptions = {
-            'Level 1': 'Common knowledge and widely known aspects that most people are familiar with',
-            'Level 2': 'Slightly obscure information that requires some research to discover',
-            'Level 3': 'Deep knowledge that enthusiasts and dedicated researchers would know',
-            'Level 4': 'Expert-level information known mainly by scholars and specialists',
-            'Level 5': 'Highly specialized knowledge and rare documented cases',
-            'Level 6': 'Nearly lost knowledge and information that few have access to',
-            'Level 7': 'The deepest and most mysterious aspects that may never be fully understood'
-        };
+                // Replace 'YOUR_OPENAI_API_KEY' with your actual OpenAI API key
+                const apiKey = 'YOUR_OPENAI_API_KEY';
 
-        const getLevel = (entry) => {
-            for (let i = 1; i <= 7; i++) {
-                if (mockData[`level${i}`].some(item => entry.includes(item))) {
-                    return i;
+                try {
+                    const response = await fetch('https://api.openai.com/v1/completions', {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json',
+                            'Authorization': `Bearer ${apiKey}`
+                        },
+                        body: JSON.stringify({
+                            model: 'text-davinci-003',
+                            prompt: prompt,
+                            max_tokens: 150,
+                            n: 1,
+                            stop: null,
+                            temperature: 0.7
+                        })
+                    });
+
+                    if (!response.ok) {
+                        throw new Error(`Error: ${response.status} ${response.statusText}`);
+                    }
+
+                    const data = await response.json();
+
+                    if (!data || !data.choices || data.choices.length === 0) {
+                        throw new Error('No choices returned from API.');
+                    }
+
+                    const text = data.choices[0].text.trim();
+                    const entries = text.split('\n').filter(entry => entry).map(entry => entry.replace(/^\d+\.\s*/, ''));
+
+                    icebergData.push({
+                        level: level,
+                        entries: entries
+                    });
+                } catch (error) {
+                    console.error('Error:', error);
+                    icebergChart.innerHTML = `<p>Error generating iceberg data: ${error.message}</p>`;
+                    return;
                 }
             }
-            return 1;
-        };
 
-        const level = getLevel(entry);
-        const levelDescription = levelDescriptions[`Level ${level}`];
+            displayIceberg(icebergData);
+        }
 
-        return `COMPREHENSIVE RESEARCH DOCUMENT: ${entry}\n` +
-               `Category: ${category}\n` +
-               `Classification: Level ${level}\n\n` +
-               `LEVEL CONTEXT:\n${levelDescription}\n\n` +
-               `1. OVERVIEW:\n` +
-               `   ${entry} represents a ${level === 1 ? 'fundamental' : level <= 3 ? 'significant' : 'complex'} aspect of ${category} studies.\n\n` +
-               `2. HISTORICAL BACKGROUND:\n` +
-               `   - First documented instances and early research\n` +
-               `   - Evolution of understanding through different time periods\n` +
-               `   - Key researchers and their contributions\n\n` +
-               `3. DETAILED ANALYSIS:\n` +
-               `   A. Core Concepts:\n` +
-               `      - Primary characteristics and defining features\n` +
-               `      - Relationship to other ${category} phenomena\n` +
-               `      - Theoretical frameworks and models\n\n` +
-               `   B. Notable Examples:\n` +
-               `      - Well-documented cases\n` +
-               `      - Scientific observations\n` +
-               `      - Verified instances\n\n` +
-               `   C. Technical Details:\n` +
-               `      - Methodological approaches\n` +
-               `      - Research techniques\n` +
-               `      - Data analysis methods\n\n` +
-               `4. CURRENT UNDERSTANDING:\n` +
-               `   - Modern research developments\n` +
-               `   - Contemporary theories\n` +
-               `   - Recent discoveries\n\n` +
-               `5. CONTROVERSIES AND DEBATES:\n` +
-               `   - Competing theories\n` +
-               `   - Unresolved questions\n` +
-               `   - Academic discussions\n\n` +
-               `6. PRACTICAL IMPLICATIONS:\n` +
-               `   - Real-world applications\n` +
-               `   - Impact on the field\n` +
-               `   - Future research directions\n\n` +
-               `7. RELATED TOPICS:\n` +
-               `   - Connected phenomena\n` +
-               `   - Interdisciplinary relationships\n` +
-               `   - Broader context\n\n` +
-               `8. REFERENCES AND FURTHER READING:\n` +
-               `   - Academic publications\n` +
-               `   - Research papers\n` +
-               `   - Expert analyses\n\n` +
-               `9. APPENDICES:\n` +
-               `   - Technical specifications\n` +
-               `   - Data tables\n` +
-               `   - Visual documentation\n\n` +
-               `Last Updated: ${new Date().toLocaleDateString()}\n` +
-               `Document ID: ${Math.random().toString(36).substr(2, 9).toUpperCase()}`;
-    }
-};
+        function displayIceberg(icebergData) {
+            const icebergChart = document.getElementById('icebergChart');
+            icebergChart.innerHTML = '';
+            icebergData.forEach(levelData => {
+                const levelDiv = document.createElement('div');
+                levelDiv.className = 'level';
 
-function closeModal() {
-    document.getElementById('factModal').style.display = 'none';
-}
+                const levelTitle = document.createElement('h2');
+                levelTitle.className = 'level-title';
+                levelTitle.textContent = `Level ${levelData.level}`;
+                levelDiv.appendChild(levelTitle);
 
-function showFact(entry, category) {
-    const modal = document.getElementById('factModal');
-    const factTitle = document.getElementById('factTitle');
-    const factContent = document.getElementById('factContent');
-    
-    factTitle.textContent = entry;
-    factContent.textContent = mockFacts.generateFact(entry, category);
-    modal.style.display = 'block';
-}
+                const entriesList = document.createElement('ul');
+                entriesList.className = 'entries';
+                levelData.entries.forEach(entry => {
+                    const listItem = document.createElement('li');
+                    listItem.textContent = entry;
+                    entriesList.appendChild(listItem);
+                });
 
-function downloadResearch() {
-    const title = document.getElementById('factTitle').textContent;
-    const content = document.getElementById('factContent').textContent;
-    const blob = new Blob([content], { type: 'text/plain' });
-    const url = window.URL.createObjectURL(blob);
-    const a = document.createElement('a');
-    a.href = url;
-    a.download = `${title.replace(/\s+/g, '_')}_research.txt`;
-    document.body.appendChild(a);
-    a.click();
-    window.URL.revokeObjectURL(url);
-    document.body.removeChild(a);
-}
-
-async function generateIceberg() {
-    const category = document.getElementById('categoryInput').value;
-    if (!category) return;
-    
-    const icebergChart = document.getElementById('icebergChart');
-    icebergChart.innerHTML = '<div class="loading"><div></div></div>';
-
-    await new Promise(resolve => setTimeout(resolve, 1500));
-
-    const icebergData = [];
-    for (let i = 1; i <= 7; i++) {
-        icebergData.push({
-            level: i,
-            entries: mockData[`level${i}`].map(entry => 
-                `${entry} related to ${category}`)
-        });
-    }
-
-    displayIceberg(icebergData, category);
-}
-
-function displayIceberg(icebergData, category) {
-    const icebergChart = document.getElementById('icebergChart');
-    icebergChart.innerHTML = '';
-    
-    icebergData.forEach((levelData, index) => {
-        const levelDiv = document.createElement('div');
-        levelDiv.className = 'level';
-        levelDiv.style.animationDelay = `${index * 0.1}s`;
-
-        const levelTitle = document.createElement('h2');
-        levelTitle.className = 'level-title';
-        levelTitle.textContent = `Level ${levelData.level}`;
-        levelDiv.appendChild(levelTitle);
-
-        const entriesList = document.createElement('ul');
-        entriesList.className = 'entries';
-        
-        levelData.entries.forEach(entry => {
-            const listItem = document.createElement('li');
-            listItem.textContent = entry;
-            listItem.onclick = () => showFact(entry, category);
-            entriesList.appendChild(listItem);
-        });
-
-        levelDiv.appendChild(entriesList);
-        icebergChart.appendChild(levelDiv);
-    });
-}
-
-// Close modal when clicking outside
-window.onclick = function(event) {
-    const modal = document.getElementById('factModal');
-    if (event.target === modal) {
-        closeModal();
-    }
-}
-</script>
+                levelDiv.appendChild(entriesList);
+                icebergChart.appendChild(levelDiv);
+            });
+        }
+    </script>
 <script defer src="https://static.cloudflareinsights.com/beacon.min.js/v8c78df7c7c0f484497ecbca7046644da1771523124516" integrity="sha512-8DS7rgIrAmghBFwoOTujcf6D9rXvH8xm8JQ1Ja01h9QX8EzXldiszufYa4IFfKdLUKTTrnSFXLDkUEOTrZQ8Qg==" data-cf-beacon='{"version":"2024.11.0","token":"4c6229722a6346bc8eb5cb0e5eae5d41","server_timing":{"name":{"cfCacheStatus":true,"cfEdge":true,"cfExtPri":true,"cfL4":true,"cfOrigin":true,"cfSpeedBrain":true},"location_startswith":null}}' crossorigin="anonymous"></script>
-</body></html>
+</body>
+</html>
