@@ -391,6 +391,37 @@ ${generateContentBreakdown(entry, category, level)}
     `;
 }
 
+function displayIceberg(icebergData, category) {
+    const icebergChart = document.getElementById('icebergChart');
+    icebergChart.innerHTML = '';
+
+    icebergData.forEach(levelData => {
+        const levelDiv = document.createElement('div');
+        levelDiv.className = 'level';
+
+        const levelTitle = document.createElement('h2');
+        levelTitle.className = 'level-title';
+        levelTitle.textContent = `Level ${levelData.level}`;
+        levelDiv.appendChild(levelTitle);
+
+        const entriesList = document.createElement('ul');
+        entriesList.className = 'entries';
+
+        levelData.entries.forEach(entry => {
+            const entryItem = document.createElement('li');
+            entryItem.textContent = entry;
+            entryItem.onclick = () => showFact(entry, category, levelData.level, entryItem);
+            entriesList.appendChild(entryItem);
+        });
+
+        levelDiv.appendChild(entriesList);
+        icebergChart.appendChild(levelDiv);
+    });
+
+    // Show the download all button
+    document.getElementById('downloadAllBtn').style.display = 'block';
+}
+
 function generateIceberg() {
     const category = document.getElementById('categoryInput').value.trim();
     if (!category) return;
