@@ -206,7 +206,7 @@ button:hover {
 </div>
 
 <script>
-const generateTopicSpecificData = (category) => {
+function generateTopicSpecificData(category) {
     return {
         "level1": [
             `Most popular ${category} examples`,
@@ -258,9 +258,9 @@ const generateTopicSpecificData = (category) => {
             `Fundamental secrets of ${category}`
         ]
     };
-};
+}
 
-const generateTopicSpecificContent = (entry, category, level) => {
+function generateTopicSpecificContent(entry, category, level) {
     const depth = ['Basic', 'Intermediate', 'Advanced', 'Expert', 'Theoretical', 'Classified', 'Ultimate'][level - 1];
     return `
 ${depth} Analysis of ${entry}:
@@ -282,9 +282,9 @@ ${generateContentBreakdown(entry, category, level)}
 Supporting Evidence:
 ${generateEvidenceSection(entry, category, level)}
 `;
-};
+}
 
-const generateMethodologySection = (category, level) => {
+function generateMethodologySection(category, level) {
     const methodologies = [
         'Standard research practices',
         'Advanced analytical techniques',
@@ -304,9 +304,9 @@ This research utilizes ${methodologies} appropriate for level ${level} investiga
 - Validation procedures
 - Quality control measures
 `;
-};
+}
 
-const generateExamplesSection = (entry, category, level) => {
+function generateExamplesSection(entry, category, level) {
     return `
 Examples and Case Studies:
 1. Primary Example: ${entry} in practical application
@@ -315,9 +315,9 @@ Examples and Case Studies:
 4. Theoretical Model: Conceptual framework analysis
 5. Future Projection: Potential developments and implications
 `;
-};
+}
 
-const generateResearchSection = (entry, category, level) => {
+function generateResearchSection(entry, category, level) {
     return `
 Research Findings:
 - Primary Discovery: Main insights about ${entry}
@@ -326,17 +326,17 @@ Research Findings:
 - Impact Analysis: Effects on the field
 - Future Directions: Potential areas for further study
 `;
-};
+}
 
-const generateConclusionsSection = (entry, category, level) => {
+function generateConclusionsSection(entry, category, level) {
     return `
 Conclusions:
 This analysis of ${entry} within ${category} reveals significant insights at level ${level} understanding.
 Key takeaways include theoretical implications, practical applications, and future research directions.
 `;
-};
+}
 
-const generateContentBreakdown = (entry, category, level) => {
+function generateContentBreakdown(entry, category, level) {
     const details = [
         'Basic overview and fundamental concepts',
         'Intermediate analysis and key relationships',
@@ -354,9 +354,9 @@ const generateContentBreakdown = (entry, category, level) => {
 4. Technical Analysis: Detailed examination
 5. Practical Implementation: Real-world applications
 `;
-};
+}
 
-const generateEvidenceSection = (entry, category, level) => {
+function generateEvidenceSection(entry, category, level) {
     return `
 1. Primary Sources:
    - Academic research
@@ -373,9 +373,9 @@ const generateEvidenceSection = (entry, category, level) => {
    - Empirical evidence
    - Historical records
 `;
-};
+}
 
-const formatResearchDocument = (doc) => {
+function formatResearchDocument(doc) {
     return `
 ${doc.title.toUpperCase()}
 Category: ${doc.category}
@@ -399,9 +399,9 @@ ${doc.research}
 CONCLUSIONS
 ${doc.conclusions}
 `;
-};
+}
 
-const generateDetailedFact = (entry, category, level) => {
+function generateDetailedFact(entry, category, level) {
     const researchDoc = {
         title: entry,
         category: category,
@@ -415,9 +415,9 @@ const generateDetailedFact = (entry, category, level) => {
     };
     
     return formatResearchDocument(researchDoc);
-};
+}
 
-const generatePanelContent = (entry, category, level) => {
+function generatePanelContent(entry, category, level) {
     const depth = ['Basic', 'Intermediate', 'Advanced', 'Expert', 'Theoretical', 'Classified', 'Ultimate'][level - 1];
     return `
 ${depth} Level Overview of ${entry}
@@ -433,7 +433,7 @@ Key Points:
 
 ${generateContentBreakdown(entry, category, level)}
 `;
-};
+}
 
 function generateIceberg() {
     const category = document.getElementById('categoryInput').value;
