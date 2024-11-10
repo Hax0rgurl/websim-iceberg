@@ -430,7 +430,7 @@ function showFact(entry, category, level, element) {
 
         element.parentNode.insertBefore(panel, element.nextSibling);
 
-        panel.offsetHeight;
+        void panel.offsetHeight;
         panel.classList.add('active');
     } else {
         element.nextElementSibling.classList.toggle('active');
@@ -521,9 +521,9 @@ function displayIceberg(icebergData, category) {
 }
 
 window.onclick = function(event) {
-    const panels = document.querySelectorAll('.panel-content');
+    const panels = document.querySelectorAll('.panel-content.active');
     panels.forEach(panel => {
-        if (event.target !== panel && !panel.contains(event.target)) {
+        if (!panel.contains(event.target) && event.target !== panel.previousElementSibling) {
             panel.classList.remove('active');
         }
     });
