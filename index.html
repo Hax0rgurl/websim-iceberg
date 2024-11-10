@@ -116,17 +116,25 @@ button:hover {
     100% { transform: rotate(360deg); }
 }
 .fact-modal {
-    display: none;
+    display: block;
     position: fixed;
     top: 50%;
     left: 50%;
-    transform: translate(-50%, -50%);
+    transform: translate(-50%, -150%);
     background: rgba(0, 20, 40, 0.95);
     padding: 20px;
     border-radius: 10px;
     z-index: 3;
     max-width: 80%;
     width: 500px;
+    transition: transform 0.3s ease-out;
+    opacity: 0;
+    pointer-events: none;
+}
+.fact-modal.active {
+    transform: translate(-50%, -50%);
+    opacity: 1;
+    pointer-events: auto;
 }
 .fact-modal h3 {
     margin-top: 0;
@@ -403,7 +411,6 @@ ${generateContentBreakdown(entry, category, level)}
 `;
 };
 
-// Add this function after the other functions
 function generateIceberg() {
     const category = document.getElementById('categoryInput').value;
     if (!category) return;
@@ -417,7 +424,6 @@ function generateIceberg() {
     displayIceberg(icebergData, category);
 }
 
-// Modify showFact function
 function showFact(entry, category, level) {
     const modal = document.getElementById('factModal');
     const factTitle = document.getElementById('factTitle');
@@ -425,13 +431,21 @@ function showFact(entry, category, level) {
     
     factTitle.textContent = entry;
     factContent.textContent = generatePanelContent(entry, category, level);
-    modal.style.display = 'block';
-
+    
     // Store full research for download
     modal.dataset.fullResearch = generateDetailedFact(entry, category, level);
+    
+    // Add active class to trigger animation
+    requestAnimationFrame(() => {
+        modal.classList.add('active');
+    });
 }
 
-// Update downloadResearch function
+function closeModal() {
+    const modal = document.getElementById('factModal');
+    modal.classList.remove('active');
+}
+
 function downloadResearch() {
     const modal = document.getElementById('factModal');
     const title = document.getElementById('factTitle').textContent;
@@ -487,7 +501,6 @@ function downloadAllResearch() {
     a.remove();
 }
 
-// Modify displayIceberg to show the download button
 function displayIceberg(icebergData, category) {
     const icebergChart = document.getElementById('icebergChart');
     icebergChart.innerHTML = '';
@@ -516,11 +529,9 @@ function displayIceberg(icebergData, category) {
         icebergChart.appendChild(levelDiv);
     });
     
-    // Show the download all button
     document.getElementById('downloadAllBtn').style.display = 'block';
 }
 
-// Close modal when clicking outside
 window.onclick = function(event) {
     const modal = document.getElementById('factModal');
     if (event.target === modal) {
