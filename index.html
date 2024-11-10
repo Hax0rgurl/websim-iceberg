@@ -149,19 +149,6 @@ button:hover {
 .entries li:nth-child(5) { animation-delay: 0.5s; }
 </style>
 <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
-</head>
-<body>
-<div class="overlay"></div>
-<div class="container">
-    <h1>AI ICEBERG GENERATOR</h1>
-    <p>Enter a category to generate an iceberg chart:</p>
-    <input type="text" id="categoryInput" placeholder="e.g., Space Exploration">
-    <button onclick="generateIceberg()">Generate</button>
-    <div id="icebergChart" class="iceberg-chart"></div>
-    <button id="downloadAllBtn" class="download-btn" onclick="downloadAllResearch()" style="display: none;">
-        Download Complete Research
-    </button>
-</div>
 <script>
 async function generateTopicSpecificData(category) {
     try {
@@ -172,7 +159,7 @@ async function generateTopicSpecificData(category) {
                 'Accept': 'application/json',
             },
             body: JSON.stringify({
-                prompt: `Generate an iceberg chart data for "${category}" with 7 levels of depth. Format the response as a JSON object with level1 through level7 arrays containing 3 topics each.
+                prompt: `Generate an iceberg chart data for "${category}" with 7 levels of depth. Each level should contain 3 topics that get progressively more obscure and mysterious.
 
                 <typescript-interface>
                 interface Response {
@@ -199,15 +186,61 @@ async function generateTopicSpecificData(category) {
                 data: category
             })
         });
-        const data = await response.json();
-        return data;
+
+        if (!response.ok) {
+            throw new Error('Network response was not ok');
+        }
+
+        const result = await response.json();
+        console.log('AI Response:', result); // Debug log
+        
+        return result;
     } catch (error) {
         console.error('Error generating topic data:', error);
         return generateFallbackData(category);
     }
 }
 
-function generateFallbackData(category) {
+async function generateIceberg() {
+    const category = document.getElementById('categoryInput').value.trim();
+    if (!category) return;
+
+    try {
+        const topicData = await generateTopicSpecificData(category);
+        console.log('Topic Data:', topicData); // Debug log
+        
+        const icebergData = Object.entries(topicData).map(([levelKey, entries]) => ({
+            level: parseInt(levelKey.replace('level', '')),
+            entries: entries
+        }));
+
+        console.log('Iceberg Data:', icebergData); // Debug log
+        displayIceberg(icebergData, category);
+    } catch (error) {
+        console.error('Error in generateIceberg:', error);
+    }
+}
+
+document.addEventListener('DOMContentLoaded', function() {
+    const generateBtn = document.getElementById('generateBtn');
+    generateBtn.addEventListener('click', generateIceberg);
+});
+</script>
+</head>
+<body>
+<div class="overlay"></div>
+<div class="container">
+    <h1>AI ICEBERG GENERATOR</h1>
+    <p>Enter a category to generate an iceberg chart:</p>
+    <input type="text" id="categoryInput" placeholder="e.g., Space Exploration">
+    <button id="generateBtn">Generate</button>
+    <div id="icebergChart" class="iceberg-chart"></div>
+    <button id="downloadAllBtn" class="download-btn" onclick="downloadAllResearch()" style="display: none;">
+        Download Complete Research
+    </button>
+</div>
+<script>
+async function generateFallbackData(category) {
     return {
         "level1": [
             `${category} Basic Topic 1`,
@@ -390,23 +423,6 @@ ${aiPrompts[level].map(prompt => `  - ${prompt}`).join('\n')}
 `;
 
     return content;
-}
-
-async function generateIceberg() {
-    const category = document.getElementById('categoryInput').value.trim();
-    if (!category) return;
-
-    try {
-        const topicData = await generateTopicSpecificData(category);
-        const icebergData = Object.entries(topicData).map(([levelKey, entries]) => ({
-            level: parseInt(levelKey.replace('level', '')),
-            entries: entries
-        }));
-
-        displayIceberg(icebergData, category);
-    } catch (error) {
-        console.error('Error generating iceberg:', error);
-    }
 }
 
 function displayIceberg(icebergData, category) {
