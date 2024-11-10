@@ -225,19 +225,77 @@ const mockData = {
 
 const mockFacts = {
     generateFact: (entry, category) => {
-        return `Detailed research about ${entry} in the context of ${category}:\n\n` +
-               `1. Historical Background:\n` +
-               `   This aspect of ${category} was first discovered/documented in [theoretical year].\n\n` +
-               `2. Main Findings:\n` +
-               `   - Key point 1 about ${entry}\n` +
-               `   - Key point 2 about ${entry}\n` +
-               `   - Key point 3 about ${entry}\n\n` +
-               `3. Current Understanding:\n` +
-               `   Modern research suggests that this topic is crucial for understanding ${category}.\n\n` +
-               `4. Further Reading:\n` +
-               `   - Theoretical Source 1\n` +
-               `   - Theoretical Source 2\n` +
-               `   - Theoretical Source 3`;
+        const levelDescriptions = {
+            'Level 1': 'Common knowledge and widely known aspects that most people are familiar with',
+            'Level 2': 'Slightly obscure information that requires some research to discover',
+            'Level 3': 'Deep knowledge that enthusiasts and dedicated researchers would know',
+            'Level 4': 'Expert-level information known mainly by scholars and specialists',
+            'Level 5': 'Highly specialized knowledge and rare documented cases',
+            'Level 6': 'Nearly lost knowledge and information that few have access to',
+            'Level 7': 'The deepest and most mysterious aspects that may never be fully understood'
+        };
+
+        const getLevel = (entry) => {
+            for (let i = 1; i <= 7; i++) {
+                if (mockData[`level${i}`].some(item => entry.includes(item))) {
+                    return i;
+                }
+            }
+            return 1;
+        };
+
+        const level = getLevel(entry);
+        const levelDescription = levelDescriptions[`Level ${level}`];
+
+        return `COMPREHENSIVE RESEARCH DOCUMENT: ${entry}\n` +
+               `Category: ${category}\n` +
+               `Classification: Level ${level}\n\n` +
+               `LEVEL CONTEXT:\n${levelDescription}\n\n` +
+               `1. OVERVIEW:\n` +
+               `   ${entry} represents a ${level === 1 ? 'fundamental' : level <= 3 ? 'significant' : 'complex'} aspect of ${category} studies.\n\n` +
+               `2. HISTORICAL BACKGROUND:\n` +
+               `   - First documented instances and early research\n` +
+               `   - Evolution of understanding through different time periods\n` +
+               `   - Key researchers and their contributions\n\n` +
+               `3. DETAILED ANALYSIS:\n` +
+               `   A. Core Concepts:\n` +
+               `      - Primary characteristics and defining features\n` +
+               `      - Relationship to other ${category} phenomena\n` +
+               `      - Theoretical frameworks and models\n\n` +
+               `   B. Notable Examples:\n` +
+               `      - Well-documented cases\n` +
+               `      - Scientific observations\n` +
+               `      - Verified instances\n\n` +
+               `   C. Technical Details:\n` +
+               `      - Methodological approaches\n` +
+               `      - Research techniques\n` +
+               `      - Data analysis methods\n\n` +
+               `4. CURRENT UNDERSTANDING:\n` +
+               `   - Modern research developments\n` +
+               `   - Contemporary theories\n` +
+               `   - Recent discoveries\n\n` +
+               `5. CONTROVERSIES AND DEBATES:\n` +
+               `   - Competing theories\n` +
+               `   - Unresolved questions\n` +
+               `   - Academic discussions\n\n` +
+               `6. PRACTICAL IMPLICATIONS:\n` +
+               `   - Real-world applications\n` +
+               `   - Impact on the field\n` +
+               `   - Future research directions\n\n` +
+               `7. RELATED TOPICS:\n` +
+               `   - Connected phenomena\n` +
+               `   - Interdisciplinary relationships\n` +
+               `   - Broader context\n\n` +
+               `8. REFERENCES AND FURTHER READING:\n` +
+               `   - Academic publications\n` +
+               `   - Research papers\n` +
+               `   - Expert analyses\n\n` +
+               `9. APPENDICES:\n` +
+               `   - Technical specifications\n` +
+               `   - Data tables\n` +
+               `   - Visual documentation\n\n` +
+               `Last Updated: ${new Date().toLocaleDateString()}\n` +
+               `Document ID: ${Math.random().toString(36).substr(2, 9).toUpperCase()}`;
     }
 };
 
