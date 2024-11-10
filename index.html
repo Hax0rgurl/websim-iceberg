@@ -212,7 +212,7 @@ async function generateIceberg() {
     const category = document.getElementById('categoryInput').value.trim();
     if (!category) return;
     const icebergData = await generateTopicSpecificData(category);
-    if (icebergData.length === 0) {
+    if (!icebergData || icebergData.length === 0) {
         alert('Unable to generate iceberg data. Please try again.');
         return;
     }
@@ -277,7 +277,9 @@ The content should include:
 - AI image generation prompts related to the entry.
 
 Use proper markdown formatting.`,
-                data: `Entry: ${entry}\nCategory: ${category}\nLevel: ${level}`
+                data: `Entry: ${entry}
+Category: ${category}
+Level: ${level}`
             }),
         });
         const data = await response.json();
