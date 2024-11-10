@@ -61,9 +61,7 @@ button:hover {
 }
 .level {
     margin-bottom: 20px;
-    opacity: 0;
-    transform: translateY(20px);
-    animation: fadeIn 0.5s forwards;
+    overflow: hidden;
 }
 @keyframes fadeIn {
     to {
@@ -89,6 +87,8 @@ button:hover {
     transition: all 0.3s;
     cursor: pointer;
     display: block;
+    opacity: 0;
+    transform: translateY(20px);
 }
 .entries li:hover {
     background: rgba(255, 255, 255, 0.2);
@@ -107,41 +107,6 @@ button:hover {
     max-height: 500px;
     padding: 15px;
 }
-.download-panel-btn {
-    background: #2ecc71;
-    color: white;
-    padding: 5px 10px;
-    border: none;
-    border-radius: 3px;
-    cursor: pointer;
-    margin-top: 10px;
-    font-size: 14px;
-}
-.download-panel-btn:hover {
-    background: #27ae60;
-}
-.loading {
-    display: inline-block;
-    position: relative;
-    width: 80px;
-    height: 80px;
-}
-.loading div {
-    box-sizing: border-box;
-    display: block;
-    position: absolute;
-    width: 64px;
-    height: 64px;
-    margin: 8px;
-    border: 8px solid #fff;
-    border-radius: 50%;
-    animation: loading 1.2s cubic-bezier(0.5, 0, 0.5, 1) infinite;
-    border-color: #fff transparent transparent transparent;
-}
-@keyframes loading {
-    0% { transform: rotate(0deg); }
-    100% { transform: rotate(360deg); }
-}
 .download-btn {
     background: #2ecc71;
     color: white;
@@ -151,6 +116,7 @@ button:hover {
     cursor: pointer;
     margin-top: 15px;
     transition: background 0.3s;
+    display: none;
 }
 .download-btn:hover {
     background: #27ae60;
@@ -165,47 +131,39 @@ button:hover {
     <input type="text" id="categoryInput" placeholder="e.g., Space Exploration">
     <button onclick="generateIceberg()">Generate</button>
     <div id="icebergChart" class="iceberg-chart">
-    <style>
-    @keyframes slideOpen {
-        from {
-            max-height: 0;
-            opacity: 0;
-            transform: translateX(-20px);
+        <style>
+        @keyframes slideOpen {
+            from {
+                max-height: 0;
+                opacity: 0;
+                transform: translateX(-20px);
+            }
+            to {
+                max-height: 1000px;
+                opacity: 1;
+                transform: translateX(0);
+            }
         }
-        to {
-            max-height: 1000px;
-            opacity: 1;
-            transform: translateX(0);
+        .level {
+            animation: slideOpen 0.8s ease-out forwards;
         }
-    }
-    
-    .level {
-        overflow: hidden;
-        animation: slideOpen 0.8s ease-out forwards;
-    }
-    
-    .entries {
-        overflow: hidden;
-    }
-    
-    .entries li {
-        animation: slideOpen 0.5s ease-out forwards;
-        opacity: 0;
-    }
-    
-    .entries li:nth-child(1) { animation-delay: 0.1s; }
-    .entries li:nth-child(2) { animation-delay: 0.2s; }
-    .entries li:nth-child(3) { animation-delay: 0.3s; }
-    .entries li:nth-child(4) { animation-delay: 0.4s; }
-    .entries li:nth-child(5) { animation-delay: 0.5s; }
-    </style>
-</div>
-    <a id="downloadAllBtn" class="download-btn" style="display: none;">
+        .entries li {
+            animation: fadeIn 0.5s forwards;
+        }
+        .entries li:nth-child(1) { animation-delay: 0.1s; }
+        .entries li:nth-child(2) { animation-delay: 0.2s; }
+        .entries li:nth-child(3) { animation-delay: 0.3s; }
+        .entries li:nth-child(4) { animation-delay: 0.4s; }
+        .entries li:nth-child(5) { animation-delay: 0.5s; }
+        </style>
+    </div>
+    <button id="downloadAllBtn" class="download-btn">
         Download Complete Research
-    </a>
+    </button>
 </div>
-
 <script>
+let fullContent = '';
+
 function generateTopicSpecificData(category) {
     const levels = {
         1: ['Introduction to ' + category, category + ' Basics', 'Common Knowledge in ' + category],
@@ -236,10 +194,6 @@ Key Points:
     `;
 }
 
-function generateTopicSpecificContent(entry, category, level) {
-    return generateDetailedFact(entry, category, level);
-}
-
 function generateIceberg() {
     const category = document.getElementById('categoryInput').value;
     if (!category) return;
@@ -251,6 +205,19 @@ function generateIceberg() {
     }));
 
     displayIceberg(icebergData, category);
+
+    fullContent = `COMPLETE RESEARCH ON ${category.toUpperCase()}\n\n`;
+    icebergData.forEach((levelData) => {
+        const level = levelData.level;
+        fullContent += `\n=== LEVEL ${level} ===\n`;
+        levelData.entries.forEach((entry) => {
+            fullContent += `\n--- ${entry} ---\n`;
+            fullContent += generateDetailedFact(entry, category, level);
+        });
+    });
+
+    const downloadBtn = document.getElementById('downloadAllBtn');
+    downloadBtn.style.display = 'block';
 }
 
 function showFact(entry, category, level, element) {
@@ -265,7 +232,7 @@ function showFact(entry, category, level, element) {
         panel.className = 'panel-content';
         
         const content = document.createElement('div');
-        content.textContent = generateTopicSpecificContent(entry, category, level);
+        content.textContent = generateDetailedFact(entry, category, level);
         panel.appendChild(content);
         
         element.parentNode.insertBefore(panel, element.nextSibling);
@@ -277,27 +244,10 @@ function showFact(entry, category, level, element) {
     }
 }
 
-function downloadSingleEntryResearch(entry, category, level) {
-    const content = generateDetailedFact(entry, category, level);
-    const blob = new Blob([content], { type: 'text/plain;charset=utf-8' });
-    const url = window.URL.createObjectURL(blob);
-    
-    const a = document.createElement('a');
-    a.style.display = 'none';
-    a.href = url;
-    a.download = `${entry.replace(/[^a-z0-9]/gi, '_').toLowerCase()}_research.txt`;
-    
-    document.body.appendChild(a);
-    a.click();
-    
-    window.URL.revokeObjectURL(url);
-    a.remove();
-}
-
 function displayIceberg(icebergData, category) {
     const icebergChart = document.getElementById('icebergChart');
     icebergChart.innerHTML = '';
-    
+
     icebergData.forEach((levelData, index) => {
         const levelDiv = document.createElement('div');
         levelDiv.className = 'level';
@@ -322,34 +272,22 @@ function displayIceberg(icebergData, category) {
         levelDiv.appendChild(entriesList);
         icebergChart.appendChild(levelDiv);
     });
+}
 
-    let fullContent = `COMPLETE RESEARCH ON ${category.toUpperCase()}\n\n`;
-    icebergData.forEach((levelData) => {
-        const level = levelData.level;
-        fullContent += `\n=== LEVEL ${level} ===\n`;
-        levelData.entries.forEach((entry) => {
-            fullContent += `\n--- ${entry} ---\n`;
-            fullContent += generateDetailedFact(entry, category, level);
-        });
-    });
-
+document.getElementById('downloadAllBtn').addEventListener('click', function() {
+    const category = document.getElementById('categoryInput').value;
     const blob = new Blob([fullContent], { type: 'text/plain;charset=utf-8' });
     const url = URL.createObjectURL(blob);
 
-    const downloadLink = document.getElementById('downloadAllBtn');
-    downloadLink.href = url;
-    downloadLink.download = `${category.replace(/[^a-z0-9]/gi, '_').toLowerCase()}_complete_research.txt`;
-    downloadLink.style.display = 'block';
-}
-
-window.onclick = function(event) {
-    const panels = document.querySelectorAll('.panel-content');
-    panels.forEach(panel => {
-        if (event.target === panel) {
-            panel.classList.remove('active');
-        }
-    });
-}
+    const a = document.createElement('a');
+    a.style.display = 'none';
+    a.href = url;
+    a.download = `${category.replace(/[^a-z0-9]/gi, '_').toLowerCase()}_complete_research.txt`;
+    document.body.appendChild(a);
+    a.click();
+    URL.revokeObjectURL(url);
+    a.remove();
+});
 </script>
 <script defer src="https://static.cloudflareinsights.com/beacon.min.js/v8c78df7c7c0f484497ecbca7046644da1771523124516" integrity="sha512-8DS7rgIrAmghBFwoOTujcf6D9rXvH8xm8JQ1Ja01h9QX8EzXldiszufYa4IFfKdLUKTTrnSFXLDkUEOTrZQ8Qg==" data-cf-beacon='{"version":"2024.11.0","token":"4c6229722a6346bc8eb5cb0e5eae5d41","server_timing":{"name":{"cfCacheStatus":true,"cfEdge":true,"cfExtPri":true,"cfL4":true,"cfOrigin":true,"cfSpeedBrain":true},"location_startswith":null}}' crossorigin="anonymous"></script>
 </body></html>
