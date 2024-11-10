@@ -153,7 +153,7 @@ button:hover {
 <body>
 <div class="overlay"></div>
 <div class="container">
-    <h1>Iceberg Maker</h1>
+    <h1>AI ICEBERG GENERATOR</h1>
     <p>Enter a category to generate an iceberg chart:</p>
     <input type="text" id="categoryInput" placeholder="e.g., Space Exploration">
     <button onclick="generateIceberg()">Generate</button>
@@ -249,6 +249,16 @@ function generateFallbackData(category) {
 
 async function generateTopicSpecificContent(entry, category, level) {
     try {
+        const levelContext = {
+            1: 'Surface level knowledge, commonly known facts',
+            2: 'Subsurface knowledge, less commonly known',
+            3: 'Deep knowledge, specialist information',
+            4: 'Expert knowledge, academic research',
+            5: 'Speculative theories and controversial topics',
+            6: 'Classified or hidden information',
+            7: 'Ultimate mysteries and unexplained phenomena'
+        };
+
         const response = await fetch('/api/ai_completion', {
             method: 'POST',
             headers: {
@@ -256,7 +266,17 @@ async function generateTopicSpecificContent(entry, category, level) {
                 'Accept': 'application/json',
             },
             body: JSON.stringify({
-                prompt: `Generate detailed markdown content for the topic "${entry}" at level ${level} in the category "${category}". Include description, philosophical insights, and AI image generation prompts.
+                prompt: `Generate detailed research about "${entry}" in the context of ${category}.
+                This is a Level ${level} topic: ${levelContext[level]}
+                
+                Include:
+                1. A comprehensive description
+                2. Related theories and implications
+                3. Connection to the main category
+                4. Why this belongs at Level ${level}
+                5. Image generation prompts that capture the essence
+                
+                Format as markdown.
 
                 <typescript-interface>
                 interface Response {
@@ -265,16 +285,18 @@ async function generateTopicSpecificContent(entry, category, level) {
                 </typescript-interface>
                 <example>
                 {
-                    "content": "### Level ${level}\\n\\n**1. ${entry}**\\n\\n- **Description**:\\n  Detailed analysis...\\n\\n- **Philosophical Insights**:\\n  Deep thoughts...\\n\\n- **AI Image Generation Prompts**:\\n  - Prompt 1\\n  - Prompt 2\\n  - Prompt 3"
+                    "content": "### ${entry}\n\n**Description**:\nDetailed analysis...\n\n**Theories & Implications**:\nKey insights...\n\n**Category Connection**:\nHow this relates...\n\n**Depth Analysis**:\nWhy Level ${level}...\n\n**Image Prompts**:\n- Detailed prompt 1\n- Atmospheric prompt 2\n- Conceptual prompt 3"
                 }
                 </example>`,
                 data: {
-                    entry,
-                    category,
-                    level
+                    topic: entry,
+                    category: category,
+                    level: level,
+                    context: levelContext[level]
                 }
             })
         });
+        
         const data = await response.json();
         return data.content;
     } catch (error) {
