@@ -3,151 +3,151 @@
 <meta charset="UTF-8">
 <title>Iceberg Maker</title>
 <style>
-    body {
-        margin: 0;
-        padding: 0;
-        background-image: url('/iceberg.jpg');
-        background-size: cover;
-        background-position: center;
-        font-family: Arial, sans-serif;
-        color: #fff;
-        text-align: center;
-        min-height: 100vh;
-    }
-    .overlay {
-        background: rgba(0, 0, 50, 0.6);
-        position: fixed;
-        top: 0;
-        left: 0;
-        width: 100%;
-        height: 100%;
-        z-index: 1;
-    }
-    .container {
-        position: relative;
-        z-index: 2;
-        padding: 50px 20px;
-    }
-    h1 {
-        font-size: 48px;
-        margin-bottom: 10px;
-        text-shadow: 2px 2px 4px rgba(0,0,0,0.5);
-    }
-    p {
-        font-size: 18px;
-    }
-    input[type="text"] {
-        padding: 10px;
-        font-size: 18px;
-        width: 300px;
-        border: none;
-        border-radius: 5px;
-        margin-top: 20px;
-    }
-    button {
-        padding: 10px 20px;
-        font-size: 18px;
-        margin-left: 10px;
-        border: none;
-        border-radius: 5px;
-        background-color: #4A90E2;
-        color: #fff;
-        cursor: pointer;
-        transition: background-color 0.3s;
-    }
-    button:hover {
-        background-color: #357ABD;
-    }
-    .iceberg-chart {
-        margin: 50px auto;
-        width: 90%;
-        max-width: 800px;
-        text-align: left;
-    }
-    .level {
-        margin-bottom: 20px;
-        overflow: hidden;
-    }
-    .level-title {
-        font-size: 24px;
-        margin-bottom: 10px;
-        text-decoration: underline;
-        text-shadow: 1px 1px 2px rgba(0,0,0,0.5);
-    }
-    .entries {
-        list-style: none;
-        padding: 0;
-    }
-    .entries li {
-        background: rgba(255, 255, 255, 0.1);
-        padding: 10px;
-        margin-bottom: 5px;
-        border-radius: 5px;
-        transition: all 0.3s;
-        cursor: pointer;
-        display: block;
-    }
-    .entries li:hover {
-        background: rgba(255, 255, 255, 0.2);
-        transform: scale(1.02);
-    }
-    .panel-content {
+body {
+    margin: 0;
+    padding: 0;
+    background-image: url('/iceberg.jpg');
+    background-size: cover;
+    background-position: center;
+    font-family: Arial, sans-serif;
+    color: #fff;
+    text-align: center;
+    min-height: 100vh;
+}
+.overlay {
+    background: rgba(0, 0, 50, 0.6);
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    z-index: 1;
+}
+.container {
+    position: relative;
+    z-index: 2;
+    padding: 50px 20px;
+}
+h1 {
+    font-size: 48px;
+    margin-bottom: 10px;
+    text-shadow: 2px 2px 4px rgba(0,0,0,0.5);
+}
+p {
+    font-size: 18px;
+}
+input[type="text"] {
+    padding: 10px;
+    font-size: 18px;
+    width: 300px;
+    border: none;
+    border-radius: 5px;
+    margin-top: 20px;
+}
+button {
+    padding: 10px 20px;
+    font-size: 18px;
+    margin-left: 10px;
+    border: none;
+    border-radius: 5px;
+    background-color: #4A90E2;
+    color: #fff;
+    cursor: pointer;
+    transition: background-color 0.3s;
+}
+button:hover {
+    background-color: #357ABD;
+}
+.iceberg-chart {
+    margin: 50px auto;
+    width: 90%;
+    max-width: 800px;
+    text-align: left;
+}
+.level {
+    margin-bottom: 20px;
+    overflow: hidden;
+}
+.level-title {
+    font-size: 24px;
+    margin-bottom: 10px;
+    text-decoration: underline;
+    text-shadow: 1px 1px 2px rgba(0,0,0,0.5);
+}
+.entries {
+    list-style: none;
+    padding: 0;
+}
+.entries li {
+    background: rgba(255, 255, 255, 0.1);
+    padding: 10px;
+    margin-bottom: 5px;
+    border-radius: 5px;
+    transition: all 0.3s;
+    cursor: pointer;
+    display: block;
+}
+.entries li:hover {
+    background: rgba(255, 255, 255, 0.2);
+    transform: scale(1.02);
+}
+.panel-content {
+    max-height: 0;
+    overflow: hidden;
+    transition: max-height 0.5s ease-out, padding 0.5s ease-out;
+    background: rgba(0, 0, 0, 0.5);
+    margin-top: 10px;
+    border-radius: 5px;
+    padding: 0 15px;
+}
+.panel-content.active {
+    max-height: 1000px;
+    padding: 15px;
+}
+.download-btn, .download-panel-btn {
+    background: #2ecc71;
+    color: white;
+    padding: 10px 20px;
+    border: none;
+    border-radius: 5px;
+    cursor: pointer;
+    margin-top: 15px;
+    transition: background 0.3s;
+}
+.download-btn:hover, .download-panel-btn:hover {
+    background: #27ae60;
+}
+@keyframes slideOpen {
+    from {
         max-height: 0;
-        overflow: hidden;
-        transition: max-height 0.5s ease-out, padding 0.5s ease-out;
-        background: rgba(0, 0, 0, 0.5);
-        margin-top: 10px;
-        border-radius: 5px;
-        padding: 0 15px;
-    }
-    .panel-content.active {
-        max-height: 1000px;
-        padding: 15px;
-    }
-    .download-btn, .download-panel-btn {
-        background: #2ecc71;
-        color: white;
-        padding: 10px 20px;
-        border: none;
-        border-radius: 5px;
-        cursor: pointer;
-        margin-top: 15px;
-        transition: background 0.3s;
-    }
-    .download-btn:hover, .download-panel-btn:hover {
-        background: #27ae60;
-    }
-    @keyframes slideOpen {
-        from {
-            max-height: 0;
-            opacity: 0;
-            transform: translateX(-20px);
-        }
-        to {
-            max-height: 1000px;
-            opacity: 1;
-            transform: translateX(0);
-        }
-    }
-    .level {
-        animation: slideOpen 0.8s ease-out forwards;
-    }
-    @keyframes fadeIn {
-        to {
-            opacity: 1;
-            transform: translateY(0);
-        }
-    }
-    .entries li {
         opacity: 0;
-        transform: translateY(20px);
-        animation: fadeIn 0.5s forwards;
+        transform: translateX(-20px);
     }
-    .entries li:nth-child(1) { animation-delay: 0.1s; }
-    .entries li:nth-child(2) { animation-delay: 0.2s; }
-    .entries li:nth-child(3) { animation-delay: 0.3s; }
-    .entries li:nth-child(4) { animation-delay: 0.4s; }
-    .entries li:nth-child(5) { animation-delay: 0.5s; }
+    to {
+        max-height: 1000px;
+        opacity: 1;
+        transform: translateX(0);
+    }
+}
+.level {
+    animation: slideOpen 0.8s ease-out forwards;
+}
+@keyframes fadeIn {
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+.entries li {
+    opacity: 0;
+    transform: translateY(20px);
+    animation: fadeIn 0.5s forwards;
+}
+.entries li:nth-child(1) { animation-delay: 0.1s; }
+.entries li:nth-child(2) { animation-delay: 0.2s; }
+.entries li:nth-child(3) { animation-delay: 0.3s; }
+.entries li:nth-child(4) { animation-delay: 0.4s; }
+.entries li:nth-child(5) { animation-delay: 0.5s; }
 </style>
 <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
 </head>
@@ -164,40 +164,6 @@
     </button>
 </div>
 <script>
-async function generateTopicSpecificContent(entry, category, level) {
-    try {
-        const response = await fetch('/api/ai_completion', {
-            method: 'POST',
-            headers: {
-                'Content-Type': 'application/json',
-                'Accept': 'application/json',
-            },
-            body: JSON.stringify({ 
-                prompt: `Provide detailed information about **${entry}** at level **${level}** of the **${category}** iceberg chart.
-
-<typescript-interface>
-interface Response {
-  content: string;
-}
-</typescript-interface>
-<example>
-
-{
-  "content": "## ${entry}\n\nThis is detailed information about **${entry}** at level **${level}** of the **${category}** iceberg chart.\n\n**Description:**\n\nLorem ipsum dolor sit amet, consectetur adipiscing elit.\n\n**Philosophical Insights:**\n\nVestibulum ante ipsum primis in faucibus orci luctus.\n\n**AI Image Generation Prompts:**\n\n- Prompt 1\n- Prompt 2\n- Prompt 3"
-}
-</example>
-`,
-                data: ''
-            }),
-        });
-        const data = await response.json();
-        return data.content;
-    } catch (error) {
-        console.error('Error fetching AI response:', error);
-        return 'An error occurred while fetching the content.';
-    }
-}
-
 async function generateTopicSpecificData(category) {
     try {
         const response = await fetch('/api/ai_completion', {
@@ -207,10 +173,12 @@ async function generateTopicSpecificData(category) {
                 'Accept': 'application/json',
             },
             body: JSON.stringify({ 
-                prompt: `Generate an iceberg chart for the category "${category}". The iceberg chart should be structured into levels, each with a list of entries. Provide the data in the following format:
+                prompt: `Generate an iceberg chart for the category "${category}". 
+
+Provide entries for each level from 1 to 7, with each level containing topics that are progressively more obscure or esoteric. Ensure the entries are relevant to the category.
 
 <typescript-interface>
-interface IcebergData {
+interface Response {
   levels: {
     level: number;
     entries: string[];
@@ -221,31 +189,15 @@ interface IcebergData {
 
 {
   "levels": [
-    {
-      "level": 1,
-      "entries": ["${category} Fact 1", "${category} Fact 2", "${category} Fact 3"]
-    },
-    {
-      "level": 2,
-      "entries": ["${category} Mystery 1", "${category} Mystery 2"]
-    },
-    {
-      "level": 3,
-      "entries": ["${category} Secret 1"]
-    },
-    {
-      "level": 4,
-      "entries": ["${category} Hidden Truth 1"]
-    },
-    {
-      "level": 5,
-      "entries": ["${category} Ultimate Mystery"]
-    }
+    { "level": 1, "entries": ["Common Topic 1", "Common Topic 2"] },
+    { "level": 2, "entries": ["Uncommon Topic 1", "Uncommon Topic 2"] },
+    { "level": 3, "entries": ["Rare Topic 1"] },
+    // Levels 4 to 7...
   ]
 }
 </example>
 `,
-                data: ''
+                data: `Category: ${category}`
             }),
         });
         const data = await response.json();
@@ -256,23 +208,21 @@ interface IcebergData {
     }
 }
 
-function getLevelTitle(level) {
-    const levelTitles = {
-        1: 'Basic Understanding',
-        2: 'Intermediate Understanding',
-        3: 'Advanced Understanding',
-        4: 'Expert Level',
-        5: 'Speculative/Theoretical Level',
-        6: 'Classified Level',
-        7: 'Ultimate Mysteries Level'
-    };
-    return levelTitles[level] || '';
+async function generateIceberg() {
+    const category = document.getElementById('categoryInput').value.trim();
+    if (!category) return;
+    const icebergData = await generateTopicSpecificData(category);
+    if (icebergData.length === 0) {
+        alert('Unable to generate iceberg data. Please try again.');
+        return;
+    }
+    displayIceberg(icebergData, category);
 }
 
-async function displayIceberg(icebergData, category) {
+function displayIceberg(icebergData, category) {
     const icebergChartDiv = document.getElementById('icebergChart');
     icebergChartDiv.innerHTML = ''; // Clear previous content
-    for (const levelData of icebergData) {
+    icebergData.forEach(levelData => {
         const levelDiv = document.createElement('div');
         levelDiv.className = 'level';
         const levelTitle = getLevelTitle(levelData.level);
@@ -282,18 +232,60 @@ async function displayIceberg(icebergData, category) {
         levelDiv.appendChild(levelTitleElem);
         const entriesList = document.createElement('ul');
         entriesList.className = 'entries';
-        for (const entry of levelData.entries) {
+        levelData.entries.forEach(entry => {
             const entryItem = document.createElement('li');
             entryItem.textContent = entry;
             entryItem.onclick = () => showFact(entry, category, levelData.level, entryItem);
             entriesList.appendChild(entryItem);
-        }
+        });
         levelDiv.appendChild(entriesList);
         icebergChartDiv.appendChild(levelDiv);
-    }
+    });
     // Show download all button
     const downloadAllBtn = document.getElementById('downloadAllBtn');
     downloadAllBtn.style.display = 'block';
+}
+
+async function generateTopicSpecificContent(entry, category, level) {
+    try {
+        const response = await fetch('/api/ai_completion', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                'Accept': 'application/json',
+            },
+            body: JSON.stringify({ 
+                prompt: `Generate detailed markdown content for the iceberg entry described below.
+
+<typescript-interface>
+interface Response {
+  content: string;
+}
+</typescript-interface>
+<example>
+
+{
+  "content": "## ${entry}\\n\\n### Description\\nDetailed description here...\\n\\n### Philosophical Insights\\nSome insights here...\\n\\n### AI Image Generation Prompts\\n- Prompt 1\\n- Prompt 2\\n- Prompt 3"
+}
+</example>
+
+The content should include:
+
+- A brief overview of the entry.
+- Detailed description appropriate for level ${level} (explain that level's depth).
+- Relevant philosophical insights.
+- AI image generation prompts related to the entry.
+
+Use proper markdown formatting.`,
+                data: `Entry: ${entry}\nCategory: ${category}\nLevel: ${level}`
+            }),
+        });
+        const data = await response.json();
+        return data.content;
+    } catch (error) {
+        console.error('Error fetching AI response:', error);
+        return 'Error occurred while fetching content.';
+    }
 }
 
 async function showFact(entry, category, level, element) {
@@ -329,15 +321,17 @@ async function showFact(entry, category, level, element) {
     }
 }
 
-async function generateIceberg() {
-    const category = document.getElementById('categoryInput').value.trim();
-    if (!category) return;
-    const icebergData = await generateTopicSpecificData(category);
-    if (icebergData.length === 0) {
-        alert('Failed to generate iceberg data. Please try again.');
-        return;
-    }
-    displayIceberg(icebergData, category);
+function getLevelTitle(level) {
+    const levelTitles = {
+        1: 'Basic Understanding',
+        2: 'Intermediate Understanding',
+        3: 'Advanced Understanding',
+        4: 'Expert Level',
+        5: 'Speculative/Theoretical Level',
+        6: 'Classified Level',
+        7: 'Ultimate Mysteries Level'
+    };
+    return levelTitles[level] || '';
 }
 
 async function downloadSingleEntryResearch(entry, category, level) {
@@ -358,18 +352,22 @@ async function downloadAllResearch() {
     const category = document.getElementById('categoryInput').value.trim();
     if (!category) return;
     let fullContent = `COMPLETE RESEARCH: ${category.toUpperCase()}\n\n`;
-    const icebergData = await generateTopicSpecificData(category);
-    for (const levelData of icebergData) {
-        const levelTitle = getLevelTitle(levelData.level);
-        fullContent += `\n\n=== Level ${levelData.level}: ${levelTitle} ===\n\n`;
-        for (const entry of levelData.entries) {
+    const levels = document.querySelectorAll('.level');
+    for (const levelDiv of levels) {
+        const levelTitle = levelDiv.querySelector('.level-title').textContent;
+        fullContent += `\n\n=== ${levelTitle} ===\n\n`;
+        const entries = levelDiv.querySelectorAll('.entries li');
+        for (const entryItem of entries) {
+            const entry = entryItem.textContent;
+            const levelMatch = levelTitle.match(/Level (\d+)/);
+            const level = levelMatch ? parseInt(levelMatch[1]) : 1;
             fullContent += `\n--- ${entry} ---\n`;
-            const content = await generateTopicSpecificContent(entry, category, levelData.level);
+            const content = await generateTopicSpecificContent(entry, category, level);
             fullContent += content.replace(/[#*]/g, '').replace(/\n{2,}/g, '\n');
             fullContent += '\n\n';
         }
     }
-    const blob = new Blob([fullContent], { type: 'text/plain;charset=utf-8' });
+    const blob = new Blob([fullContent], { type: 'text/plain' });
     const url = window.URL.createObjectURL(blob);
     const a = document.createElement('a');
     a.href = url;
