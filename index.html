@@ -171,133 +171,99 @@ button:hover {
 </div>
 
 <script>
-const mockData = {
-    "level1": [
-        "Basic surface-level knowledge",
-        "Common facts and information",
-        "Widely known aspects",
-        "Popular cultural references",
-        "Mainstream understanding"
-    ],
-    "level2": [
-        "Slightly deeper knowledge",
-        "Less common facts",
-        "Intermediate concepts",
-        "Secondary information",
-        "Developing theories"
-    ],
-    "level3": [
-        "Advanced understanding",
-        "Specialized knowledge",
-        "Technical details",
-        "Historical connections",
-        "Complex relationships"
-    ],
-    "level4": [
-        "Expert-level information",
-        "Obscure facts",
-        "Detailed analysis",
-        "Hidden connections",
-        "Rare documents"
-    ],
-    "level5": [
-        "Conspiracy theories",
-        "Unexplained phenomena",
-        "Lost information",
-        "Controversial topics",
-        "Mysterious events"
-    ],
-    "level6": [
-        "Forbidden knowledge",
-        "Classified information",
-        "Ancient secrets",
-        "Unknown discoveries",
-        "Theoretical concepts"
-    ],
-    "level7": [
-        "Ultimate mysteries",
-        "Deepest secrets",
-        "Unexplored territories",
-        "Final revelations",
-        "Ultimate truth"
-    ]
+const generateTopicSpecificData = (category) => {
+    return {
+        "level1": [
+            `Most popular ${category} examples`,
+            `Basic ${category} concepts`,
+            `Common ${category} terminology`,
+            `Mainstream ${category} topics`,
+            `Well-known ${category} cases`
+        ],
+        "level2": [
+            `Lesser-known ${category} examples`,
+            `Intermediate ${category} theories`,
+            `Historical ${category} developments`,
+            `Notable ${category} researchers`,
+            `${category} methodology basics`
+        ],
+        "level3": [
+            `Advanced ${category} theories`,
+            `Complex ${category} concepts`,
+            `Critical analysis of ${category}`,
+            `Recent ${category} debates`,
+            `Innovations in ${category}`
+        ],
+        "level4": [
+            `Expert-level ${category} insights`,
+            `In-depth ${category} explorations`,
+            `Foundational ${category} research`,
+            `Scholarly contributions to ${category}`,
+            `Controversial ${category} topics`
+        ],
+        "level5": [
+            `Conspiracies in the ${category}`,
+            `Mysteries surrounding ${category}`,
+            `Under-explored areas in ${category}`,
+            `Speculative aspects of ${category}`,
+            `Unknown variables in ${category}`
+        ],
+        "level6": [
+            `Classified ${category} information`,
+            `Secretive ${category} practices`,
+            `Restricted ${category} studies`,
+            `Theoretical ${category} models`,
+            `Unknown ${category} potentials`
+        ],
+        "level7": [
+            `Ultimate mysteries of ${category}`,
+            `Unresolved ${category} dilemmas`,
+            `Last frontiers in ${category}`,
+            `Theoretical extremes in ${category}`,
+            `Fundamental secrets of ${category}`
+        ]
+    };
+};
+
+const generateDetailedFact = (entry, category, level) => {
+    const researchDoc = {
+        title: entry,
+        category: category,
+        level: level,
+        introduction: `Comprehensive analysis of ${entry} within the field of ${category}`,
+        mainContent: generateTopicSpecificContent(entry, category, level),
+        methodology: generateMethodologySection(category, level),
+        examples: generateExamplesSection(entry, category, level),
+        research: generateResearchSection(entry, category, level),
+        conclusions: generateConclusionsSection(entry, category, level)
+    };
+    
+    return formatResearchDocument(researchDoc);
 };
 
 const mockFacts = {
     generateFact: (entry, category) => {
-        const levelDescriptions = {
-            'Level 1': 'Common knowledge and widely known aspects that most people are familiar with',
-            'Level 2': 'Slightly obscure information that requires some research to discover',
-            'Level 3': 'Deep knowledge that enthusiasts and dedicated researchers would know',
-            'Level 4': 'Expert-level information known mainly by scholars and specialists',
-            'Level 5': 'Highly specialized knowledge and rare documented cases',
-            'Level 6': 'Nearly lost knowledge and information that few have access to',
-            'Level 7': 'The deepest and most mysterious aspects that may never be fully understood'
-        };
-
-        const getLevel = (entry) => {
-            for (let i = 1; i <= 7; i++) {
-                if (mockData[`level${i}`].some(item => entry.includes(item))) {
-                    return i;
-                }
-            }
-            return 1;
-        };
-
-        const level = getLevel(entry);
-        const levelDescription = levelDescriptions[`Level ${level}`];
-
-        return `COMPREHENSIVE RESEARCH DOCUMENT: ${entry}\n` +
-               `Category: ${category}\n` +
-               `Classification: Level ${level}\n\n` +
-               `LEVEL CONTEXT:\n${levelDescription}\n\n` +
-               `1. OVERVIEW:\n` +
-               `   ${entry} represents a ${level === 1 ? 'fundamental' : level <= 3 ? 'significant' : 'complex'} aspect of ${category} studies.\n\n` +
-               `2. HISTORICAL BACKGROUND:\n` +
-               `   - First documented instances and early research\n` +
-               `   - Evolution of understanding through different time periods\n` +
-               `   - Key researchers and their contributions\n\n` +
-               `3. DETAILED ANALYSIS:\n` +
-               `   A. Core Concepts:\n` +
-               `      - Primary characteristics and defining features\n` +
-               `      - Relationship to other ${category} phenomena\n` +
-               `      - Theoretical frameworks and models\n\n` +
-               `   B. Notable Examples:\n` +
-               `      - Well-documented cases\n` +
-               `      - Scientific observations\n` +
-               `      - Verified instances\n\n` +
-               `   C. Technical Details:\n` +
-               `      - Methodological approaches\n` +
-               `      - Research techniques\n` +
-               `      - Data analysis methods\n\n` +
-               `4. CURRENT UNDERSTANDING:\n` +
-               `   - Modern research developments\n` +
-               `   - Contemporary theories\n` +
-               `   - Recent discoveries\n\n` +
-               `5. CONTROVERSIES AND DEBATES:\n` +
-               `   - Competing theories\n` +
-               `   - Unresolved questions\n` +
-               `   - Academic discussions\n\n` +
-               `6. PRACTICAL IMPLICATIONS:\n` +
-               `   - Real-world applications\n` +
-               `   - Impact on the field\n` +
-               `   - Future research directions\n\n` +
-               `7. RELATED TOPICS:\n` +
-               `   - Connected phenomena\n` +
-               `   - Interdisciplinary relationships\n` +
-               `   - Broader context\n\n` +
-               `8. REFERENCES AND FURTHER READING:\n` +
-               `   - Academic publications\n` +
-               `   - Research papers\n` +
-               `   - Expert analyses\n\n` +
-               `9. APPENDICES:\n` +
-               `   - Technical specifications\n` +
-               `   - Data tables\n` +
-               `   - Visual documentation\n\n` +
-               `Last Updated: ${new Date().toLocaleDateString()}\n` +
-               `Document ID: ${Math.random().toString(36).substr(2, 9).toUpperCase()}`;
+        const level = Math.floor(Math.random() * 7) + 1;
+        return generateDetailedFact(entry, category, level);
     }
 };
+
+async function generateIceberg() {
+    const category = document.getElementById('categoryInput').value;
+    if (!category) return;
+    
+    const icebergChart = document.getElementById('icebergChart');
+    icebergChart.innerHTML = '<div class="loading"><div></div></div>';
+
+    const topicData = generateTopicSpecificData(category);
+    const icebergData = Object.entries(topicData).map(([key, entries], index) => ({
+        level: index + 1,
+        entries: entries
+    }));
+
+    await new Promise(resolve => setTimeout(resolve, 1500));
+    displayIceberg(icebergData, category);
+}
 
 function closeModal() {
     document.getElementById('factModal').style.display = 'none';
@@ -317,6 +283,8 @@ function downloadResearch() {
     const title = document.getElementById('factTitle').textContent;
     const content = document.getElementById('factContent').textContent;
     
+    if (!content || !title) return;
+    
     const blob = new Blob([content], { type: 'text/plain;charset=utf-8' });
     const url = window.URL.createObjectURL(blob);
     
@@ -328,31 +296,8 @@ function downloadResearch() {
     document.body.appendChild(a);
     a.click();
     
-    setTimeout(() => {
-        document.body.removeChild(a);
-        window.URL.revokeObjectURL(url);
-    }, 100);
-}
-
-async function generateIceberg() {
-    const category = document.getElementById('categoryInput').value;
-    if (!category) return;
-    
-    const icebergChart = document.getElementById('icebergChart');
-    icebergChart.innerHTML = '<div class="loading"><div></div></div>';
-
-    await new Promise(resolve => setTimeout(resolve, 1500));
-
-    const icebergData = [];
-    for (let i = 1; i <= 7; i++) {
-        icebergData.push({
-            level: i,
-            entries: mockData[`level${i}`].map(entry => 
-                `${entry} related to ${category}`)
-        });
-    }
-
-    displayIceberg(icebergData, category);
+    window.URL.revokeObjectURL(url);
+    a.remove();
 }
 
 function displayIceberg(icebergData, category) {
