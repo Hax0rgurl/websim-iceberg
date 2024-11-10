@@ -1,11 +1,9 @@
-<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
 <html xmlns="http://www.w3.org/1999/xhtml">
 
 <head>
     <base href="." />
     <meta charset="UTF-8" />
     <title>Iceberg Maker</title>
-    <!-- Page styling for layout and appearance -->
     <style type="text/css">
         body {
             margin: 0;
@@ -45,7 +43,6 @@
             font-size: 18px;
         }
 
-        /* Input and button styling */
         input[type="text"] {
             padding: 10px;
             font-size: 18px;
@@ -71,7 +68,6 @@
             background-color: #357ABD;
         }
 
-        /* Iceberg chart and entry styling */
         .iceberg-chart {
             margin: 50px auto;
             width: 90%;
@@ -202,166 +198,191 @@
         <button id="downloadAllBtn" class="download-btn" onclick="downloadAllResearch()" style="display: none;">Download
             Complete Research</button>
     </div>
+<script>
+    // Define titles for each iceberg level
+function getLevelTitle(level) {
+    const levelTitles = {
+        1: 'Basic Understanding',
+        2: 'Intermediate Understanding',
+        3: 'Advanced Understanding',
+        4: 'Expert Level',
+        5: 'Speculative/Theoretical Level',
+        6: 'Classified Level',
+        7: 'Ultimate Mysteries Level'
+    };
+    return levelTitles[level] || '';
+}
 
-    <script type="text/javascript">
-         // Define titles for each iceberg level
-        function getLevelTitle(level) {
-            const levelTitles = {
-                1: 'Basic Understanding',
-                2: 'Intermediate Understanding',
-                3: 'Advanced Understanding',
-                4: 'Expert Level',
-                5: 'Speculative/Theoretical Level',
-                6: 'Classified Level',
-                7: 'Ultimate Mysteries Level'
-            };
-            return levelTitles[level] || '';
+// Fetch iceberg data based on the category input
+async function generateTopicSpecificData(category) {
+    const response = await fetch('/api/ai_completion', {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json',
+            'Accept': 'application/json',
+        },
+        body: JSON.stringify({
+            prompt: `Generate an iceberg chart for the category "${category}". Provide entries for each level from 1 to 7, progressively more obscure topics.`,
+            data: `Category: ${category}`
+        })
+    });
+    const data = await response.json();
+    return data.levels || [];
+}
+
+// Display iceberg chart based on category
+async function generateIceberg() {
+    const category = document.getElementById('categoryInput').value.trim();
+    if (!category) return;
+
+    const icebergData = await generateTopicSpecificData(category);
+    if (icebergData.length) displayIceberg(icebergData, category);
+}
+
+// Render the iceberg chart with levels and entries
+function displayIceberg(icebergData, category) {
+    const icebergChartDiv = document.getElementById('icebergChart');
+    icebergChartDiv.innerHTML = ''; // Clear previous content
+
+    // Create a map from the fetched data for easier level lookup
+    const levelsMap = new Map(icebergData.map(levelData => [levelData.level, levelData.entries]));
+
+    // Loop through all 7 levels to ensure each one is displayed
+    for (let level = 1; level <= 7; level++) {
+        const levelDiv = document.createElement('div');
+        levelDiv.className = 'level';
+
+        const levelTitleElem = document.createElement('div');
+        levelTitleElem.className = 'level-title';
+        levelTitleElem.textContent = `Level ${level}: ${getLevelTitle(level)}`;
+        levelDiv.appendChild(levelTitleElem);
+
+        const entriesList = document.createElement('ul');
+        entriesList.className = 'entries';
+
+        // Retrieve entries for the current level or set as empty if none are provided
+        const entries = levelsMap.get(level) || ['No data available for this level'];
+
+        entries.forEach(entry => {
+            const entryItem = document.createElement('li');
+            entryItem.textContent = entry;
+            entryItem.onclick = () => showFact(entry, category, level, entryItem);
+            entriesList.appendChild(entryItem);
+        });
+
+        levelDiv.appendChild(entriesList);
+        icebergChartDiv.appendChild(levelDiv);
+    }
+
+    document.getElementById('downloadAllBtn').style.display = 'block';
+}
+
+// Display detailed content for a selected entry in the iceberg chart
+async function showFact(entry, category, level, element) {
+    document.querySelectorAll('.panel-content.active').forEach(panel => {
+        if (panel !== element.nextElementSibling) panel.classList.remove('active');
+    });
+
+    if (!element.nextElementSibling || !element.nextElementSibling.classList.contains('panel-content')) {
+        const panel = await createPanelContent(entry, category, level);
+        element.parentNode.insertBefore(panel, element.nextSibling);
+        panel.classList.add('active');
+    } else {
+        element.nextElementSibling.classList.toggle('active');
+    }
+}
+
+// Helper function to create and populate panel content
+async function createPanelContent(entry, category, level) {
+    const panel = document.createElement('div');
+    panel.className = 'panel-content';
+    panel.textContent = 'Loading...';
+
+    const content = await generateTopicSpecificContent(entry, category, level);
+    panel.innerHTML = marked.parse(content);
+
+    const downloadBtn = document.createElement('button');
+    downloadBtn.className = 'download-panel-btn';
+    downloadBtn.textContent = 'Download Research';
+    downloadBtn.onclick = (e) => {
+        e.stopPropagation();
+        downloadSingleEntryResearch(entry, category, level);
+    };
+    panel.appendChild(downloadBtn);
+
+    return panel;
+}
+
+// Fetch detailed content for a specific entry
+async function generateTopicSpecificContent(entry, category, level) {
+    const response = await fetch('/api/ai_completion', {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json',
+            'Accept': 'application/json',
+        },
+        body: JSON.stringify({
+            prompt: `Provide information on "${entry}" in the category "${category}" at level ${level}.`,
+            data: `Entry: ${entry}, Category: ${category}, Level: ${level}`
+        })
+    });
+    const data = await response.json();
+    return data.content || 'Content unavailable';
+}
+
+// Download research content for a single entry
+async function downloadSingleEntryResearch(entry, category, level) {
+    const content = await generateTopicSpecificContent(entry, category, level);
+    
+    // Ensure content is a non-empty string before proceeding
+    if (typeof content === 'string' && content.trim()) {
+        const blob = new Blob([content], { type: 'text/plain;charset=utf-8' });
+        const url = window.URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `${entry.replace(/[^a-z0-9]/gi, '_').toLowerCase()}_research.txt`;
+        a.click();
+        window.URL.revokeObjectURL(url);
+        a.remove();
+    } else {
+        console.error("Invalid content for download:", content);
+    }
+}
+
+// Download complete research for all entries in the iceberg
+async function downloadAllResearch() {
+    const category = document.getElementById('categoryInput').value.trim();
+    if (!category) return;
+
+    let fullContent = `COMPLETE RESEARCH: ${category.toUpperCase()}\n\n`;
+    const levels = document.querySelectorAll('.level');
+    for (const levelDiv of levels) {
+        const levelTitle = levelDiv.querySelector('.level-title').textContent;
+        fullContent += `\n\n=== ${levelTitle} ===\n\n`;
+
+        const entries = levelDiv.querySelectorAll('.entries li');
+        for (const entryItem of entries) {
+            const entry = entryItem.textContent;
+            const content = await generateTopicSpecificContent(entry, category, parseInt(levelTitle.match(/Level (\d+)/)[1]));
+            fullContent += `\n--- ${entry} ---\n${content}\n\n`;
         }
-        // Fetch data based on category input and return iceberg levels
-        async function generateTopicSpecificData(category) {
-            try {
-                const response = await fetch('/api/ai_completion', {
-                    method: 'POST',
-                    headers: {
-                        'Content-Type': 'application/json',
-                        'Accept': 'application/json',
-                    },
-                    body: JSON.stringify({
-                        prompt: `Generate an iceberg chart for the category "${category}". Provide entries for each level from 1 to 7, progressively more obscure topics.`,
-                        data: `Category: ${category}`
-                    }),
-                });
-                const data = await response.json();
-                return data.levels || [];
-            } catch (error) {
-                console.error('Error generating data:', error);
-                return [];
-            }
-        }
+    }
 
-        // Generate the iceberg chart from category input
-        async function generateIceberg() {
-            const category = document.getElementById('categoryInput').value.trim();
-            if (!category) return;
+    // Check if the fullContent is not empty before downloading
+    if (fullContent.trim()) {
+        const blob = new Blob([fullContent], { type: 'text/plain' });
+        const url = window.URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `${category.replace(/[^a-z0-9]/gi, '_').toLowerCase()}_complete_research.txt`;
+        a.click();
+        window.URL.revokeObjectURL(url);
+        a.remove();
+    } else {
+        console.error("No content available for download.");
+    }
+}
 
-            const icebergData = await generateTopicSpecificData(category);
-            if (!icebergData.length) {
-                alert('Error generating iceberg chart.');
-                return;
-            }
-            displayIceberg(icebergData, category);
-        }
-
-        // Display iceberg chart levels and entries
-        function displayIceberg(icebergData, category) {
-            const icebergChartDiv = document.getElementById('icebergChart');
-            icebergChartDiv.innerHTML = '';
-
-            icebergData.forEach(levelData => {
-                const levelDiv = document.createElement('div');
-                levelDiv.className = 'level';
-
-                const levelTitleElem = document.createElement('div');
-                levelTitleElem.className = 'level-title';
-                levelTitleElem.textContent = `Level ${levelData.level}: ${getLevelTitle(levelData.level)}`;
-                levelDiv.appendChild(levelTitleElem);
-
-                const entriesList = document.createElement('ul');
-                entriesList.className = 'entries';
-
-                levelData.entries.forEach(entry => {
-                    const entryItem = document.createElement('li');
-                    entryItem.textContent = entry;
-                    entryItem.onclick = () => showFact(entry, category, levelData.level, entryItem);
-                    entriesList.appendChild(entryItem);
-                });
-
-                levelDiv.appendChild(entriesList);
-                icebergChartDiv.appendChild(levelDiv);
-            });
-
-            document.getElementById('downloadAllBtn').style.display = 'block';
-        }
-
-        // Fetch and display detailed information for a selected entry
-        async function showFact(entry, category, level, element) {
-            document.querySelectorAll('.panel-content.active').forEach(panel => {
-                if (panel !== element.nextElementSibling) panel.classList.remove('active');
-            });
-
-            if (!element.nextElementSibling || !element.nextElementSibling.classList.contains('panel-content')) {
-                const panel = document.createElement('div');
-                panel.className = 'panel-content';
-                panel.textContent = 'Loading...';
-                element.parentNode.insertBefore(panel, element.nextSibling);
-
-                const content = await generateTopicSpecificContent(entry, category, level);
-                panel.innerHTML = marked.parse(content);
-
-                const downloadBtn = document.createElement('button');
-                downloadBtn.className = 'download-panel-btn';
-                downloadBtn.textContent = 'Download Research';
-                downloadBtn.onclick = (e) => {
-                    e.stopPropagation();
-                    downloadSingleEntryResearch(entry, category, level);
-                };
-                panel.appendChild(downloadBtn);
-                panel.classList.add('active');
-            } else {
-                element.nextElementSibling.classList.toggle('active');
-            }
-        }
-
-        // Fetch and format detailed content for a specific entry
-        async function generateTopicSpecificContent(entry, category, level) {
-            try {
-                const response = await fetch('/api/ai_completion', {
-                    method: 'POST',
-                    headers: {
-                        'Content-Type': 'application/json',
-                        'Accept': 'application/json',
-                    },
-                    body: JSON.stringify({
-                        prompt: `Provide information on "${entry}" in the category "${category}" at level ${level}.`,
-                        data: `Entry: ${entry}, Category: ${category}, Level: ${level}`
-                    }),
-                });
-                const data = await response.json();
-                return data.content || 'Content unavailable';
-            } catch (error) {
-                console.error('Error fetching content:', error);
-                return 'Error occurred.';
-            }
-        }
-
-        // Download complete iceberg research
-        async function downloadAllResearch() {
-            const category = document.getElementById('categoryInput').value.trim();
-            if (!category) return;
-
-            let fullContent = `COMPLETE RESEARCH: ${category.toUpperCase()}\n\n`;
-            const levels = document.querySelectorAll('.level');
-            for (const levelDiv of levels) {
-                const levelTitle = levelDiv.querySelector('.level-title').textContent;
-                fullContent += `\n\n=== ${levelTitle} ===\n\n`;
-
-                const entries = levelDiv.querySelectorAll('.entries li');
-                for (const entryItem of entries) {
-                    const entry = entryItem.textContent;
-                    const content = await generateTopicSpecificContent(entry, category, parseInt(levelTitle.match(/Level (\d+)/)[1]));
-                    fullContent += `\n--- ${entry} ---\n${content}\n\n`;
-                }
-            }
-
-            const blob = new Blob([fullContent], { type: 'text/plain' });
-            const url = window.URL.createObjectURL(blob);
-            const a = document.createElement('a');
-            a.href = url;
-            a.download = `${category.replace(/[^a-z0-9]/gi, '_').toLowerCase()}_complete_research.txt`;
-            a.click();
-            window.URL.revokeObjectURL(url);
-            a.remove();
-        }
     </script>
 <script defer src="https://static.cloudflareinsights.com/beacon.min.js/v8c78df7c7c0f484497ecbca7046644da1771523124516" integrity="sha512-8DS7rgIrAmghBFwoOTujcf6D9rXvH8xm8JQ1Ja01h9QX8EzXldiszufYa4IFfKdLUKTTrnSFXLDkUEOTrZQ8Qg==" data-cf-beacon='{"version":"2024.11.0","token":"4c6229722a6346bc8eb5cb0e5eae5d41","server_timing":{"name":{"cfCacheStatus":true,"cfEdge":true,"cfExtPri":true,"cfL4":true,"cfOrigin":true,"cfSpeedBrain":true},"location_startswith":null}}' crossorigin="anonymous"></script>
 </body>
