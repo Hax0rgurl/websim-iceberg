@@ -87,6 +87,7 @@ button:hover {
     margin-bottom: 5px;
     border-radius: 5px;
     transition: all 0.3s;
+    cursor: pointer;
 }
 .entries li:hover {
     background: rgba(255, 255, 255, 0.2);
@@ -114,6 +115,42 @@ button:hover {
     0% { transform: rotate(0deg); }
     100% { transform: rotate(360deg); }
 }
+.fact-modal {
+    display: none;
+    position: fixed;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    background: rgba(0, 20, 40, 0.95);
+    padding: 20px;
+    border-radius: 10px;
+    z-index: 3;
+    max-width: 80%;
+    width: 500px;
+}
+.fact-modal h3 {
+    margin-top: 0;
+}
+.fact-modal .close-btn {
+    position: absolute;
+    right: 10px;
+    top: 10px;
+    cursor: pointer;
+    font-size: 24px;
+}
+.download-btn {
+    background: #2ecc71;
+    color: white;
+    padding: 10px 20px;
+    border: none;
+    border-radius: 5px;
+    cursor: pointer;
+    margin-top: 15px;
+    transition: background 0.3s;
+}
+.download-btn:hover {
+    background: #27ae60;
+}
 </style>
 </head>
 <body>
@@ -124,6 +161,13 @@ button:hover {
     <input type="text" id="categoryInput" placeholder="e.g., Space Exploration">
     <button onclick="generateIceberg()">Generate</button>
     <div id="icebergChart" class="iceberg-chart"></div>
+</div>
+
+<div id="factModal" class="fact-modal">
+    <span class="close-btn" onclick="closeModal()">&times;</span>
+    <h3 id="factTitle"></h3>
+    <p id="factContent"></p>
+    <button class="download-btn" onclick="downloadResearch()">Download Research</button>
 </div>
 
 <script>
@@ -179,6 +223,52 @@ const mockData = {
     ]
 };
 
+const mockFacts = {
+    generateFact: (entry, category) => {
+        return `Detailed research about ${entry} in the context of ${category}:\n\n` +
+               `1. Historical Background:\n` +
+               `   This aspect of ${category} was first discovered/documented in [theoretical year].\n\n` +
+               `2. Main Findings:\n` +
+               `   - Key point 1 about ${entry}\n` +
+               `   - Key point 2 about ${entry}\n` +
+               `   - Key point 3 about ${entry}\n\n` +
+               `3. Current Understanding:\n` +
+               `   Modern research suggests that this topic is crucial for understanding ${category}.\n\n` +
+               `4. Further Reading:\n` +
+               `   - Theoretical Source 1\n` +
+               `   - Theoretical Source 2\n` +
+               `   - Theoretical Source 3`;
+    }
+};
+
+function closeModal() {
+    document.getElementById('factModal').style.display = 'none';
+}
+
+function showFact(entry, category) {
+    const modal = document.getElementById('factModal');
+    const factTitle = document.getElementById('factTitle');
+    const factContent = document.getElementById('factContent');
+    
+    factTitle.textContent = entry;
+    factContent.textContent = mockFacts.generateFact(entry, category);
+    modal.style.display = 'block';
+}
+
+function downloadResearch() {
+    const title = document.getElementById('factTitle').textContent;
+    const content = document.getElementById('factContent').textContent;
+    const blob = new Blob([content], { type: 'text/plain' });
+    const url = window.URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `${title.replace(/\s+/g, '_')}_research.txt`;
+    document.body.appendChild(a);
+    a.click();
+    window.URL.revokeObjectURL(url);
+    document.body.removeChild(a);
+}
+
 async function generateIceberg() {
     const category = document.getElementById('categoryInput').value;
     if (!category) return;
@@ -186,7 +276,6 @@ async function generateIceberg() {
     const icebergChart = document.getElementById('icebergChart');
     icebergChart.innerHTML = '<div class="loading"><div></div></div>';
 
-    // Simulate API delay
     await new Promise(resolve => setTimeout(resolve, 1500));
 
     const icebergData = [];
@@ -198,10 +287,10 @@ async function generateIceberg() {
         });
     }
 
-    displayIceberg(icebergData);
+    displayIceberg(icebergData, category);
 }
 
-function displayIceberg(icebergData) {
+function displayIceberg(icebergData, category) {
     const icebergChart = document.getElementById('icebergChart');
     icebergChart.innerHTML = '';
     
@@ -221,12 +310,21 @@ function displayIceberg(icebergData) {
         levelData.entries.forEach(entry => {
             const listItem = document.createElement('li');
             listItem.textContent = entry;
+            listItem.onclick = () => showFact(entry, category);
             entriesList.appendChild(listItem);
         });
 
         levelDiv.appendChild(entriesList);
         icebergChart.appendChild(levelDiv);
     });
+}
+
+// Close modal when clicking outside
+window.onclick = function(event) {
+    const modal = document.getElementById('factModal');
+    if (event.target === modal) {
+        closeModal();
+    }
 }
 </script>
 <script defer src="https://static.cloudflareinsights.com/beacon.min.js/v8c78df7c7c0f484497ecbca7046644da1771523124516" integrity="sha512-8DS7rgIrAmghBFwoOTujcf6D9rXvH8xm8JQ1Ja01h9QX8EzXldiszufYa4IFfKdLUKTTrnSFXLDkUEOTrZQ8Qg==" data-cf-beacon='{"version":"2024.11.0","token":"4c6229722a6346bc8eb5cb0e5eae5d41","server_timing":{"name":{"cfCacheStatus":true,"cfEdge":true,"cfExtPri":true,"cfL4":true,"cfOrigin":true,"cfSpeedBrain":true},"location_startswith":null}}' crossorigin="anonymous"></script>
