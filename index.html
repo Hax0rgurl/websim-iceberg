@@ -207,7 +207,20 @@ button:hover {
 </div>
 
 <script>
-function generateTopicSpecificContent(entry, category, level) {
+function generateTopicSpecificData(category) {
+    const levels = {
+        1: ['Introduction to ' + category, category + ' Basics', 'Common Knowledge in ' + category],
+        2: ['Intermediate Concepts in ' + category, 'Notable Events in ' + category, category + ' Trivia'],
+        3: ['Advanced Topics in ' + category, 'Lesser-Known Facts about ' + category, 'Controversies in ' + category],
+        4: ['Expert Theories in ' + category, 'Secret Techniques in ' + category, 'Hidden Histories of ' + category],
+        5: ['Theoretical Models of ' + category, 'Unresolved Mysteries in ' + category, 'Anomalies in ' + category],
+        6: ['Classified Information on ' + category, 'Conspiracy Theories in ' + category, 'Suppressed Discoveries in ' + category],
+        7: ['Ultimate Truths of ' + category, 'Esoteric Knowledge in ' + category, 'Forbidden Lore of ' + category]
+    };
+    return levels;
+}
+
+function generateDetailedFact(entry, category, level) {
     const depthLevels = ['Basic', 'Intermediate', 'Advanced', 'Expert', 'Theoretical', 'Classified', 'Ultimate'];
     const depth = depthLevels[level - 1];
     return `
@@ -222,6 +235,10 @@ Key Points:
 - Practical Applications: Real-world implementations
 - Theoretical Implications: Impact on future studies of ${category}
     `;
+}
+
+function generateTopicSpecificContent(entry, category, level) {
+    return generateDetailedFact(entry, category, level);
 }
 
 function generateIceberg() {
@@ -330,10 +347,11 @@ function displayIceberg(icebergData, category) {
         const entriesList = document.createElement('ul');
         entriesList.className = 'entries';
         
-        levelData.entries.forEach(entry => {
+        levelData.entries.forEach((entry, idx) => {
             const listItem = document.createElement('li');
             listItem.textContent = entry;
             listItem.onclick = () => showFact(entry, category, levelData.level, listItem);
+            listItem.style.animationDelay = `${idx * 0.1}s`;
             entriesList.appendChild(listItem);
         });
 
