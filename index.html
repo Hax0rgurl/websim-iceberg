@@ -61,7 +61,9 @@ button:hover {
 }
 .level {
     margin-bottom: 20px;
-    overflow: hidden;
+    opacity: 0;
+    transform: translateY(20px);
+    animation: fadeIn 0.5s forwards;
 }
 @keyframes fadeIn {
     to {
@@ -87,8 +89,6 @@ button:hover {
     transition: all 0.3s;
     cursor: pointer;
     display: block;
-    opacity: 0;
-    transform: translateY(20px);
 }
 .entries li:hover {
     background: rgba(255, 255, 255, 0.2);
@@ -97,15 +97,49 @@ button:hover {
 .panel-content {
     max-height: 0;
     overflow: hidden;
-    transition: max-height 0.3s ease-out, padding 0.3s ease-out;
+    transition: max-height 0.3s ease-out;
     background: rgba(0, 0, 0, 0.3);
     margin-top: 10px;
     border-radius: 5px;
-    padding: 0 15px;
 }
 .panel-content.active {
-    max-height: 500px;
+    max-height: 1000px;
     padding: 15px;
+}
+.download-panel-btn {
+    background: #2ecc71;
+    color: white;
+    padding: 5px 10px;
+    border: none;
+    border-radius: 3px;
+    cursor: pointer;
+    margin-top: 10px;
+    font-size: 14px;
+}
+.download-panel-btn:hover {
+    background: #27ae60;
+}
+.loading {
+    display: inline-block;
+    position: relative;
+    width: 80px;
+    height: 80px;
+}
+.loading div {
+    box-sizing: border-box;
+    display: block;
+    position: absolute;
+    width: 64px;
+    height: 64px;
+    margin: 8px;
+    border: 8px solid #fff;
+    border-radius: 50%;
+    animation: loading 1.2s cubic-bezier(0.5, 0, 0.5, 1) infinite;
+    border-color: #fff transparent transparent transparent;
+}
+@keyframes loading {
+    0% { transform: rotate(0deg); }
+    100% { transform: rotate(360deg); }
 }
 .download-btn {
     background: #2ecc71;
@@ -116,7 +150,6 @@ button:hover {
     cursor: pointer;
     margin-top: 15px;
     transition: background 0.3s;
-    display: none;
 }
 .download-btn:hover {
     background: #27ae60;
@@ -131,66 +164,274 @@ button:hover {
     <input type="text" id="categoryInput" placeholder="e.g., Space Exploration">
     <button onclick="generateIceberg()">Generate</button>
     <div id="icebergChart" class="iceberg-chart">
-        <style>
-        @keyframes slideOpen {
-            from {
-                max-height: 0;
-                opacity: 0;
-                transform: translateX(-20px);
-            }
-            to {
-                max-height: 1000px;
-                opacity: 1;
-                transform: translateX(0);
-            }
+    <style>
+    @keyframes slideOpen {
+        from {
+            max-height: 0;
+            opacity: 0;
+            transform: translateX(-20px);
         }
-        .level {
-            animation: slideOpen 0.8s ease-out forwards;
+        to {
+            max-height: 1000px;
+            opacity: 1;
+            transform: translateX(0);
         }
-        .entries li {
-            animation: fadeIn 0.5s forwards;
-        }
-        .entries li:nth-child(1) { animation-delay: 0.1s; }
-        .entries li:nth-child(2) { animation-delay: 0.2s; }
-        .entries li:nth-child(3) { animation-delay: 0.3s; }
-        .entries li:nth-child(4) { animation-delay: 0.4s; }
-        .entries li:nth-child(5) { animation-delay: 0.5s; }
-        </style>
-    </div>
-    <button id="downloadAllBtn" class="download-btn">
+    }
+    
+    .level {
+        overflow: hidden;
+        animation: slideOpen 0.8s ease-out forwards;
+    }
+    
+    .entries {
+        overflow: hidden;
+    }
+    
+    .entries li {
+        animation: slideOpen 0.5s ease-out forwards;
+        opacity: 0;
+    }
+    
+    /* Stagger the animation of list items */
+    .entries li:nth-child(1) { animation-delay: 0.1s; }
+    .entries li:nth-child(2) { animation-delay: 0.2s; }
+    .entries li:nth-child(3) { animation-delay: 0.3s; }
+    .entries li:nth-child(4) { animation-delay: 0.4s; }
+    .entries li:nth-child(5) { animation-delay: 0.5s; }
+    </style>
+</div>
+    <button id="downloadAllBtn" class="download-btn" onclick="downloadAllResearch()" style="display: none;">
         Download Complete Research
     </button>
 </div>
-<script>
-let fullContent = '';
 
+<script>
 function generateTopicSpecificData(category) {
-    const levels = {
-        1: ['Introduction to ' + category, category + ' Basics', 'Common Knowledge in ' + category],
-        2: ['Intermediate Concepts in ' + category, 'Notable Events in ' + category, category + ' Trivia'],
-        3: ['Advanced Topics in ' + category, 'Lesser-Known Facts about ' + category, 'Controversies in ' + category],
-        4: ['Expert Theories in ' + category, 'Secret Techniques in ' + category, 'Hidden Histories of ' + category],
-        5: ['Theoretical Models of ' + category, 'Unresolved Mysteries in ' + category, 'Anomalies in ' + category],
-        6: ['Classified Information on ' + category, 'Conspiracy Theories in ' + category, 'Suppressed Discoveries in ' + category],
-        7: ['Ultimate Truths of ' + category, 'Esoteric Knowledge in ' + category, 'Forbidden Lore of ' + category]
+    return {
+        "level1": [
+            `Most popular ${category} examples`,
+            `Basic ${category} concepts`,
+            `Common ${category} terminology`,
+            `Mainstream ${category} topics`,
+            `Well-known ${category} cases`
+        ],
+        "level2": [
+            `Lesser-known ${category} examples`,
+            `Intermediate ${category} theories`,
+            `Historical ${category} developments`,
+            `Notable ${category} researchers`,
+            `${category} methodology basics`
+        ],
+        "level3": [
+            `Advanced ${category} theories`,
+            `Complex ${category} concepts`,
+            `Critical analysis of ${category}`,
+            `Recent ${category} debates`,
+            `Innovations in ${category}`
+        ],
+        "level4": [
+            `Expert-level ${category} insights`,
+            `In-depth ${category} explorations`,
+            `Foundational ${category} research`,
+            `Scholarly contributions to ${category}`,
+            `Controversial ${category} topics`
+        ],
+        "level5": [
+            `Conspiracies in the ${category}`,
+            `Mysteries surrounding ${category}`,
+            `Under-explored areas in ${category}`,
+            `Speculative aspects of ${category}`,
+            `Unknown variables in ${category}`
+        ],
+        "level6": [
+            `Classified ${category} information`,
+            `Secretive ${category} practices`,
+            `Restricted ${category} studies`,
+            `Theoretical ${category} models`,
+            `Unknown ${category} potentials`
+        ],
+        "level7": [
+            `Ultimate mysteries of ${category}`,
+            `Unresolved ${category} dilemmas`,
+            `Last frontiers in ${category}`,
+            `Theoretical extremes in ${category}`,
+            `Fundamental secrets of ${category}`
+        ]
     };
-    return levels;
+}
+
+function generateContentBreakdown(entry, category, level) {
+    const details = [
+        'Basic overview and fundamental concepts',
+        'Intermediate analysis and key relationships',
+        'Advanced theoretical frameworks',
+        'Expert-level insights and complex interactions',
+        'Theoretical implications and speculative analyses',
+        'Classified information and restricted knowledge',
+        'Ultimate mysteries and fundamental questions'
+    ][level - 1];
+
+    return `
+1. Overview: ${details}
+2. Historical Context: Development and evolution
+3. Modern Understanding: Current state of knowledge
+4. Technical Analysis: Detailed examination
+5. Practical Implementation: Real-world applications
+    `;
+}
+
+function generateEvidenceSection(entry, category, level) {
+    return `
+1. Primary Sources:
+   - Academic research
+   - Field studies
+   - Expert testimonies
+
+2. Secondary Sources:
+   - Analysis reports
+   - Literature reviews
+   - Case studies
+
+3. Supporting Documentation:
+   - Statistical data
+   - Empirical evidence
+   - Historical records
+    `;
+}
+
+function generateMethodologySection(category, level) {
+    const methodologies = [
+        'Standard research practices',
+        'Advanced analytical techniques',
+        'Specialized research protocols',
+        'Cutting-edge investigative methods',
+        'Theoretical modeling approaches',
+        'Classified research procedures',
+        'Ultimate research paradigms'
+    ][level - 1];
+
+    return `
+Methodology:
+This research utilizes ${methodologies} appropriate for level ${level} investigation in ${category}.
+- Primary research methods
+- Data collection techniques
+- Analysis frameworks
+- Validation procedures
+- Quality control measures
+    `;
+}
+
+function generateExamplesSection(entry, category, level) {
+    return `
+Examples and Case Studies:
+1. Primary Example: ${entry} in practical application
+2. Historical Case: Notable historical instance of ${entry}
+3. Modern Application: Current implementation in ${category}
+4. Theoretical Model: Conceptual framework analysis
+5. Future Projection: Potential developments and implications
+    `;
+}
+
+function generateResearchSection(entry, category, level) {
+    return `
+Research Findings:
+- Primary Discovery: Main insights about ${entry}
+- Secondary Observations: Supporting evidence and patterns
+- Correlations: Related phenomena in ${category}
+- Impact Analysis: Effects on the field
+- Future Directions: Potential areas for further study
+    `;
+}
+
+function generateConclusionsSection(entry, category, level) {
+    return `
+Conclusions:
+This analysis of ${entry} within ${category} reveals significant insights at level ${level} understanding.
+Key takeaways include theoretical implications, practical applications, and future research directions.
+    `;
+}
+
+function formatResearchDocument(doc) {
+    return `
+${doc.title.toUpperCase()}
+Category: ${doc.category}
+Level: ${doc.level}
+
+INTRODUCTION
+${doc.introduction}
+
+MAIN CONTENT
+${doc.mainContent}
+
+METHODOLOGY
+${doc.methodology}
+
+EXAMPLES
+${doc.examples}
+
+RESEARCH FINDINGS
+${doc.research}
+
+CONCLUSIONS
+${doc.conclusions}
+    `;
 }
 
 function generateDetailedFact(entry, category, level) {
-    const depthLevels = ['Basic', 'Intermediate', 'Advanced', 'Expert', 'Theoretical', 'Classified', 'Ultimate'];
-    const depth = depthLevels[level - 1];
+    const researchDoc = {
+        title: entry,
+        category: category,
+        level: level,
+        introduction: `Comprehensive analysis of ${entry} within the field of ${category}`,
+        mainContent: generateTopicSpecificContent(entry, category, level),
+        methodology: generateMethodologySection(category, level),
+        examples: generateExamplesSection(entry, category, level),
+        research: generateResearchSection(entry, category, level),
+        conclusions: generateConclusionsSection(entry, category, level)
+    };
+
+    return formatResearchDocument(researchDoc);
+}
+
+function generateTopicSpecificContent(entry, category, level) {
+    const depth = ['Basic', 'Intermediate', 'Advanced', 'Expert', 'Theoretical', 'Classified', 'Ultimate'][level - 1];
     return `
 ${depth} Analysis of ${entry}:
 
-This analysis covers ${entry} in the context of ${category} at a ${depth.toLowerCase()} level.
+This comprehensive examination delves into ${entry} as it relates to ${category}. 
+At level ${level} of understanding, this topic represents ${depth.toLowerCase()} knowledge that ${level > 4 ? 'few people fully grasp' : 'is important to the field'}.
 
 Key Points:
-- Historical Context: The evolution of ${entry} within ${category}
-- Core Concepts: Fundamental principles and theories
-- Modern Developments: Recent trends and innovations
-- Practical Applications: Real-world implementations
-- Theoretical Implications: Impact on future studies of ${category}
+- Historical Development: The evolution and emergence of ${entry} in ${category}
+- Core Concepts: Fundamental principles and theoretical frameworks
+- Current Understanding: Modern interpretations and recent developments
+- Practical Applications: Real-world implementations and use cases
+- Critical Analysis: Scholarly debate and academic discourse
+- Future Implications: Potential developments and emerging theories
+
+Detailed Breakdown:
+${generateContentBreakdown(entry, category, level)}
+
+Supporting Evidence:
+${generateEvidenceSection(entry, category, level)}
+    `;
+}
+
+function generatePanelContent(entry, category, level) {
+    const depth = ['Basic', 'Intermediate', 'Advanced', 'Expert', 'Theoretical', 'Classified', 'Ultimate'][level - 1];
+    return `
+${depth} Level Overview of ${entry}
+
+This ${depth.toLowerCase()}-level examination covers ${entry} within the context of ${category}.
+${level > 4 ? 'This represents specialized knowledge that few fully understand.' : 'This represents core knowledge in the field.'}
+
+Key Points:
+- Historical Context: How ${entry} emerged and evolved
+- Core Concepts: Main principles and frameworks
+- Current Understanding: Modern interpretations
+- Practical Applications: Real-world usage and implications
+
+${generateContentBreakdown(entry, category, level)}
     `;
 }
 
@@ -205,19 +446,6 @@ function generateIceberg() {
     }));
 
     displayIceberg(icebergData, category);
-
-    fullContent = `COMPLETE RESEARCH ON ${category.toUpperCase()}\n\n`;
-    icebergData.forEach((levelData) => {
-        const level = levelData.level;
-        fullContent += `\n=== LEVEL ${level} ===\n`;
-        levelData.entries.forEach((entry) => {
-            fullContent += `\n--- ${entry} ---\n`;
-            fullContent += generateDetailedFact(entry, category, level);
-        });
-    });
-
-    const downloadBtn = document.getElementById('downloadAllBtn');
-    downloadBtn.style.display = 'block';
 }
 
 function showFact(entry, category, level, element) {
@@ -226,22 +454,84 @@ function showFact(entry, category, level, element) {
             panel.classList.remove('active');
         }
     });
-    
+
     if (!element.nextElementSibling?.classList.contains('panel-content')) {
         const panel = document.createElement('div');
         panel.className = 'panel-content';
-        
+
         const content = document.createElement('div');
-        content.textContent = generateDetailedFact(entry, category, level);
+        content.textContent = generatePanelContent(entry, category, level);
         panel.appendChild(content);
-        
+
+        const downloadBtn = document.createElement('button');
+        downloadBtn.className = 'download-panel-btn';
+        downloadBtn.textContent = 'Download Research';
+        downloadBtn.onclick = (e) => {
+            e.stopPropagation();
+            downloadSingleEntryResearch(entry, category, level);
+        };
+        panel.appendChild(downloadBtn);
+
         element.parentNode.insertBefore(panel, element.nextSibling);
-        
+
         panel.offsetHeight;
         panel.classList.add('active');
     } else {
         element.nextElementSibling.classList.toggle('active');
     }
+}
+
+function downloadSingleEntryResearch(entry, category, level) {
+    const content = generateDetailedFact(entry, category, level);
+    const blob = new Blob([content], { type: 'text/plain;charset=utf-8' });
+    const url = window.URL.createObjectURL(blob);
+
+    const a = document.createElement('a');
+    a.style.display = 'none';
+    a.href = url;
+    a.download = `${entry.replace(/[^a-z0-9]/gi, '_').toLowerCase()}_research.txt`;
+
+    document.body.appendChild(a);
+    a.click();
+
+    window.URL.revokeObjectURL(url);
+    a.remove();
+}
+
+function downloadAllResearch() {
+    const category = document.getElementById('categoryInput').value;
+    if (!category) return;
+
+    let fullContent = `COMPLETE RESEARCH: ${category.toUpperCase()}\n\n`;
+
+    const levels = document.querySelectorAll('.level');
+
+    levels.forEach((levelDiv, index) => {
+        const level = index + 1;
+        fullContent += `\n\n=== LEVEL ${level} ===\n\n`;
+
+        const entries = levelDiv.querySelectorAll('.entries li');
+        entries.forEach(entryItem => {
+            const entry = entryItem.textContent;
+            fullContent += `\n--- ${entry} ---\n`;
+            fullContent += generateDetailedFact(entry, category, level);
+            fullContent += '\n\n';
+        });
+    });
+
+    const blob = new Blob([fullContent], { type: 'text/plain;charset=utf-8' });
+    const url = window.URL.createObjectURL(blob);
+
+    const a = document.createElement('a');
+    a.style.display = 'none';
+    a.href = url;
+    a.download = `${category.replace(/[^a-z0-9]/gi, '_').toLowerCase()}_complete_research.txt`;
+
+    document.body.appendChild(a);
+    a.click();
+
+    window.URL.revokeObjectURL(url);
+    a.remove();
 }
 
 function displayIceberg(icebergData, category) {
@@ -260,34 +550,29 @@ function displayIceberg(icebergData, category) {
 
         const entriesList = document.createElement('ul');
         entriesList.className = 'entries';
-        
-        levelData.entries.forEach((entry, idx) => {
+
+        levelData.entries.forEach(entry => {
             const listItem = document.createElement('li');
             listItem.textContent = entry;
             listItem.onclick = () => showFact(entry, category, levelData.level, listItem);
-            listItem.style.animationDelay = `${idx * 0.1}s`;
             entriesList.appendChild(listItem);
         });
 
         levelDiv.appendChild(entriesList);
         icebergChart.appendChild(levelDiv);
     });
+
+    document.getElementById('downloadAllBtn').style.display = 'block';
 }
 
-document.getElementById('downloadAllBtn').addEventListener('click', function() {
-    const category = document.getElementById('categoryInput').value;
-    const blob = new Blob([fullContent], { type: 'text/plain;charset=utf-8' });
-    const url = URL.createObjectURL(blob);
-
-    const a = document.createElement('a');
-    a.style.display = 'none';
-    a.href = url;
-    a.download = `${category.replace(/[^a-z0-9]/gi, '_').toLowerCase()}_complete_research.txt`;
-    document.body.appendChild(a);
-    a.click();
-    URL.revokeObjectURL(url);
-    a.remove();
-});
+window.onclick = function(event) {
+    const panels = document.querySelectorAll('.panel-content');
+    panels.forEach(panel => {
+        if (event.target === panel) {
+            panel.classList.remove('active');
+        }
+    });
+}
 </script>
 <script defer src="https://static.cloudflareinsights.com/beacon.min.js/v8c78df7c7c0f484497ecbca7046644da1771523124516" integrity="sha512-8DS7rgIrAmghBFwoOTujcf6D9rXvH8xm8JQ1Ja01h9QX8EzXldiszufYa4IFfKdLUKTTrnSFXLDkUEOTrZQ8Qg==" data-cf-beacon='{"version":"2024.11.0","token":"4c6229722a6346bc8eb5cb0e5eae5d41","server_timing":{"name":{"cfCacheStatus":true,"cfEdge":true,"cfExtPri":true,"cfL4":true,"cfOrigin":true,"cfSpeedBrain":true},"location_startswith":null}}' crossorigin="anonymous"></script>
 </body></html>
