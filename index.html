@@ -64,9 +64,23 @@ button:hover {
     text-align: left;
 }
 .level {
-    margin-bottom: 20px;
-    overflow: hidden;
+    margin-bottom: 30px;
+    opacity: 0.9;
+    background: linear-gradient(to bottom, 
+        rgba(0,0,0,0.1) 0%,
+        rgba(0,0,0,0.2) 50%,
+        rgba(0,0,0,0.3) 100%
+    );
+    padding: 20px;
+    border-radius: 10px;
 }
+.level:nth-child(1) { background-color: rgba(0,0,0,0.1); }
+.level:nth-child(2) { background-color: rgba(0,0,0,0.2); }
+.level:nth-child(3) { background-color: rgba(0,0,0,0.3); }
+.level:nth-child(4) { background-color: rgba(0,0,0,0.4); }
+.level:nth-child(5) { background-color: rgba(0,0,0,0.5); }
+.level:nth-child(6) { background-color: rgba(0,0,0,0.6); }
+.level:nth-child(7) { background-color: rgba(0,0,0,0.7); }
 .level-title {
     font-size: 24px;
     margin-bottom: 10px;
@@ -85,6 +99,9 @@ button:hover {
     transition: all 0.3s;
     cursor: pointer;
     display: block;
+    text-shadow: 2px 2px 4px rgba(0,0,0,0.5);
+    font-weight: bold;
+    letter-spacing: 0.5px;
 }
 .entries li:hover {
     background: rgba(255, 255, 255, 0.2);
@@ -150,24 +167,8 @@ button:hover {
 </style>
 <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
 <script>
-const DEBUG = true;
-
-function logDebug(...args) {
-    if (DEBUG) console.log(...args);
-}
-
-document.getElementById('generateBtn').addEventListener('click', generateIceberg);
-
 async function generateTopicSpecificData(category) {
     try {
-        const storedDataResponse = await fetch(`/api/v1/topics/${encodeURIComponent(category)}`);
-        if (storedDataResponse.ok) {
-            const storedData = await storedDataResponse.json();
-            if (storedData.data) {
-                return storedData.data;
-            }
-        }
-
         const response = await fetch('/api/ai_completion', {
             method: 'POST',
             headers: {
@@ -175,73 +176,76 @@ async function generateTopicSpecificData(category) {
                 'Accept': 'application/json',
             },
             body: JSON.stringify({
-                prompt: `You are analyzing the topic "${category}". Create an iceberg chart with 7 levels.
-                Each level should follow these guidelines:
-                Level 1: Common knowledge and surface-level facts
-                Level 2: Lesser known but still accessible information
-                Level 3: Specialized knowledge and academic concepts
-                Level 4: Expert-level theories and research
-                Level 5: Speculative and theoretical concepts
-                Level 6: Hidden or classified information
-                Level 7: Ultimate mysteries and unexplained phenomena
-                
-                Generate 3 entries per level that match these depth criteria.
-                
-                Include detailed explanations and background for each entry.
+                prompt: `Generate a YouTube/Reddit style iceberg chart for "${category}". Include obscure facts, conspiracy theories, lost media, and hidden knowledge, arranged from well-known (top) to incredibly obscure (bottom).
 
-                <typescript-interface>
-                interface Response {
-                    level1: string[];
-                    level2: string[];
-                    level3: string[];
-                    level4: string[];
-                    level5: string[];
-                    level6: string[];
-                    level7: string[];
-                    explanations: Record<string, string>;
-                }
-                </typescript-interface>`,
-                data: {
-                    category,
-                    contextType: 'iceberg_generation',
-                    depth: 7,
-                    entriesPerLevel: 3
-                }
+<typescript-interface>
+interface Response {
+    icebergData: {
+        level1: string[]; // Well known/Surface level
+        level2: string[]; // Lesser known
+        level3: string[]; // Obscure
+        level4: string[]; // Very obscure
+        level5: string[]; // Rare knowledge
+        level6: string[]; // Lost/hidden
+        level7: string[]; // Conspiracy/forbidden
+    }
+}
+</typescript-interface>
+
+<example>
+{
+    "icebergData": {
+        "level1": ["Most viewed video", "Famous controversy", "Popular meme"],
+        "level2": ["Forgotten trend", "Old drama", "Beta feature"],
+        "level3": ["Deleted content", "Hidden easter egg", "Rare glitch"],
+        "level4": ["Unexplained incident", "Lost footage", "Secret community"],
+        "level5": ["Conspiracy theory", "Banned content", "Hidden algorithm"],
+        "level6": ["Forbidden knowledge", "Classified information", "Dark secrets"],
+        "level7": ["Forbidden truth", "Reality-breaking theory", "Ultimate mystery"]
+    }
+}
+</example>`,
+                data: category
             })
         });
 
-        if (!response.ok) throw new Error('Network response was not ok');
-        const generatedData = await response.json();
+        if (!response.ok) {
+            throw new Error('Failed to fetch from AI endpoint');
+        }
 
-        await fetch('/api/v1/topics', {
-            method: 'POST',
-            headers: {
-                'Content-Type': 'application/json',
-            },
-            body: JSON.stringify({
-                category,
-                data: generatedData
-            })
-        });
-
-        return generatedData;
+        const data = await response.json();
+        return data.icebergData;
     } catch (error) {
-        console.error('Error generating topic data:', error);
-        return generateFallbackData(category);
+        console.error('Error:', error);
+        throw new Error('Failed to generate iceberg data. Please try again.');
     }
 }
 
 async function generateIceberg() {
-    const category = document.getElementById('categoryInput').value.trim();
-    if (!category) return;
+    const categoryInput = document.getElementById('categoryInput');
+    const icebergChart = document.getElementById('icebergChart');
+    const generateBtn = document.getElementById('generateBtn');
+
+    if (!categoryInput || !icebergChart || !generateBtn) {
+        alert('Error: Page elements not found');
+        return;
+    }
+
+    const category = categoryInput.value.trim();
+    if (!category) {
+        alert('Please enter a category');
+        return;
+    }
 
     try {
-        logDebug('Generating iceberg for category:', category);
+        generateBtn.disabled = true;
+        generateBtn.textContent = 'Generating...';
+        icebergChart.innerHTML = '<p>Generating iceberg chart...</p>';
+
         const topicData = await generateTopicSpecificData(category);
-        logDebug('Received topic data:', topicData);
         
         if (!topicData) {
-            throw new Error('No data received from AI');
+            throw new Error('Failed to generate data');
         }
 
         const icebergData = Object.entries(topicData).map(([levelKey, entries]) => ({
@@ -249,24 +253,30 @@ async function generateIceberg() {
             entries: entries
         }));
 
-        logDebug('Processed iceberg data:', icebergData);
         displayIceberg(icebergData, category);
+
     } catch (error) {
-        console.error('Error in generateIceberg:', error);
-        alert('Error generating iceberg chart. Please try again.');
+        console.error('Error:', error);
+        icebergChart.innerHTML = '<p>Error generating iceberg chart. Please try again.</p>';
+    } finally {
+        generateBtn.disabled = false;
+        generateBtn.textContent = 'Generate Iceberg';
     }
 }
 
+document.addEventListener('DOMContentLoaded', function() {
+    const categoryInput = document.getElementById('categoryInput');
+    if (categoryInput) {
+        categoryInput.addEventListener('keypress', (e) => {
+            if (e.key === 'Enter') {
+                generateIceberg();
+            }
+        });
+    }
+});
+
 async function generateTopicSpecificContent(entry, category, level) {
     try {
-        const storedDataResponse = await fetch(`/api/v1/topics/${encodeURIComponent(category)}`);
-        if (storedDataResponse.ok) {
-            const storedData = await storedDataResponse.json();
-            if (storedData.data?.explanations?.[entry]) {
-                return storedData.data.explanations[entry];
-            }
-        }
-
         const response = await fetch('/api/ai_completion', {
             method: 'POST',
             headers: {
@@ -274,134 +284,107 @@ async function generateTopicSpecificContent(entry, category, level) {
                 'Accept': 'application/json',
             },
             body: JSON.stringify({
-                prompt: `Analyze the topic "${entry}" within the context of ${category}.
-                Level ${level} Context: ${getLevelTitle(level)}
-                
-                Generate detailed markdown content including:
-                1. Historical background
-                2. Key theories and concepts
-                3. Related research
-                4. Controversies or mysteries
-                5. Connections to ${category}
-                
-                <typescript-interface>
-                interface Response {
-                    content: string;
-                }
-                </typescript-interface>`,
-                data: {
-                    topic: entry,
-                    category: category,
-                    level: level,
-                    contextType: 'topic_analysis'
-                }
-            })
-        });
-        
-        const data = await response.json();
-        
-        await fetch('/api/v1/topics/content', {
-            method: 'POST',
-            headers: {
-                'Content-Type': 'application/json',
-            },
-            body: JSON.stringify({
-                category,
-                entry,
-                content: data.content
-            })
-        });
+                prompt: `Analyze "${entry}" as Level ${level} topic for ${category}.
 
-        return data.content;
-    } catch (error) {
-        console.error('Error generating content:', error);
-        return generateFallbackContent(entry, category, level);
+<typescript-interface>
+interface Response {
+    analysis: {
+        content: string;
     }
 }
+</typescript-interface>
 
-async function generateFallbackData(category) {
-    return {
-        "level1": [
-            `${category} Basic Topic 1`,
-            `${category} Basic Topic 2`,
-            `${category} Basic Topic 3`
-        ],
-        "level2": [
-            `${category} Intermediate Topic 1`, 
-            `${category} Intermediate Topic 2`,
-            `${category} Intermediate Topic 3`
-        ],
-        "level3": [
-            `${category} Advanced Topic 1`,
-            `${category} Advanced Topic 2`,
-            `${category} Advanced Topic 3`
-        ],
-        "level4": [
-            `${category} Expert Topic 1`,
-            `${category} Expert Topic 2`,
-            `${category} Expert Topic 3`
-        ],
-        "level5": [
-            `${category} Speculative Topic 1`,
-            `${category} Speculative Topic 2`,
-            `${category} Speculative Topic 3`
-        ],
-        "level6": [
-            `${category} Classified Topic 1`,
-            `${category} Classified Topic 2`,
-            `${category} Classified Topic 3`
-        ],
-        "level7": [
-            `${category} Mystery Topic 1`,
-            `${category} Mystery Topic 2`,
-            `${category} Mystery Topic 3`
-        ],
-        "explanations": {}
-    };
+<example>
+{
+    "analysis": {
+        "content": "# Analysis of ${entry}\n\n## Overview\nDetailed explanation...\n\n## Significance\nWhy this topic matters...\n\n## Evidence\nSupporting research..."
+    }
+}
+</example>`,
+                data: {
+                    entry,
+                    category,
+                    level
+                }
+            })
+        });
+
+        if (!response.ok) {
+            throw new Error('AI content generation failed');
+        }
+
+        const data = await response.json();
+        return data.analysis.content;
+    } catch (error) {
+        console.error('Content generation error:', error);
+        throw new Error('Failed to generate content for this entry.');
+    }
 }
 
 function displayIceberg(icebergData, category) {
     const icebergChart = document.getElementById('icebergChart');
-    icebergChart.innerHTML = '';
+    if (!icebergChart) {
+        console.error('Iceberg chart container not found');
+        return;
+    }
 
-    icebergData.forEach(levelData => {
-        const levelDiv = document.createElement('div');
-        levelDiv.className = 'level';
+    try {
+        icebergChart.innerHTML = '';
 
-        const levelTitle = document.createElement('h2');
-        levelTitle.className = 'level-title';
-        levelTitle.textContent = `Level ${levelData.level} - ${getLevelTitle(levelData.level)}`;
-        levelDiv.appendChild(levelTitle);
+        if (!Array.isArray(icebergData) || icebergData.length === 0) {
+            throw new Error('Invalid iceberg data format');
+        }
 
-        const entriesList = document.createElement('ul');
-        entriesList.className = 'entries';
+        icebergData.forEach(levelData => {
+            const levelDiv = document.createElement('div');
+            levelDiv.className = 'level';
 
-        levelData.entries.forEach(entry => {
-            const entryItem = document.createElement('li');
-            entryItem.textContent = entry;
-            entryItem.onclick = async () => {
-                const content = await generateTopicSpecificContent(entry, category, levelData.level);
-                showFact(content, entry, category, levelData.level, entryItem);
-            };
-            entriesList.appendChild(entryItem);
+            const levelTitle = document.createElement('h2');
+            levelTitle.className = 'level-title';
+            levelTitle.textContent = `Level ${levelData.level} - ${getLevelTitle(levelData.level)}`;
+            levelDiv.appendChild(levelTitle);
+
+            const entriesList = document.createElement('ul');
+            entriesList.className = 'entries';
+
+            levelData.entries.forEach(entry => {
+                const entryItem = document.createElement('li');
+                entryItem.textContent = entry;
+                entryItem.onclick = async () => {
+                    try {
+                        const content = await generateTopicSpecificContent(entry, category, levelData.level);
+                        showFact(content, entry, category, levelData.level, entryItem);
+                    } catch (error) {
+                        console.error('Error displaying content:', error);
+                        alert('Failed to load content for this entry.');
+                    }
+                };
+                entriesList.appendChild(entryItem);
+            });
+
+            levelDiv.appendChild(entriesList);
+            icebergChart.appendChild(levelDiv);
         });
 
-        levelDiv.appendChild(entriesList);
-        icebergChart.appendChild(levelDiv);
-    });
-
-    document.getElementById('downloadAllBtn').style.display = 'block';
+        const downloadAllBtn = document.getElementById('downloadAllBtn');
+        if (downloadAllBtn) {
+            downloadAllBtn.style.display = 'block';
+        }
+    } catch (error) {
+        console.error('Display error:', error);
+        icebergChart.innerHTML = '<p>Error displaying iceberg chart. Please try again.</p>';
+    }
 }
 
 function getLevelTitle(level) {
     const levelTitles = {
-        1: 'Basic Understanding',
-        2: 'Intermediate Understanding',
-        3: 'Advanced Understanding',
-        4: 'Expert Level',
-        5: 'Speculative/Theoretical Level',
-        6: 'Classified Level',
-        7: 'Ultimate Mysteries Level'
+        1: 'Surface Level',
+        2: 'Shallow Waters', 
+        3: 'Mid Level',
+        4: 'Deep Waters',
+        5: 'Abyss',
+        6: 'The Void',
+        7: 'Rock Bottom'
     };
     return levelTitles[level] || '';
 }
@@ -426,7 +409,7 @@ function showFact(content, entry, category, level, element) {
         downloadBtn.textContent = 'Download Research';
         downloadBtn.onclick = (e) => {
             e.stopPropagation();
-            downloadSingleEntryResearch(entry, category, level);
+            downloadSingleEntryResearch(entry, category, level, content);
         };
         panel.appendChild(downloadBtn);
 
@@ -437,8 +420,7 @@ function showFact(content, entry, category, level, element) {
     }
 }
 
-function downloadSingleEntryResearch(entry, category, level) {
-    const content = generateFallbackContent(entry, category, level);
+function downloadSingleEntryResearch(entry, category, level, content) {
     const plainTextContent = content.replace(/[#*]/g, '').replace(/\n{2,}/g, '\n');
 
     const blob = new Blob([plainTextContent], { type: 'text/plain;charset=utf-8' });
@@ -460,46 +442,52 @@ function downloadAllResearch() {
     const category = document.getElementById('categoryInput').value.trim();
     if (!category) return;
 
-    let fullContent = `COMPLETE RESEARCH: ${category.toUpperCase()}\n\n`;
+    const downloadPromises = [];
 
     const levels = document.querySelectorAll('.level');
 
     levels.forEach((levelDiv, index) => {
         const level = index + 1;
-        fullContent += `\n\n=== LEVEL ${level} ===\n\n`;
 
         const entries = levelDiv.querySelectorAll('.entries li');
         entries.forEach(entryItem => {
             const entry = entryItem.textContent;
-            fullContent += `\n--- ${entry} ---\n`;
-            fullContent += generateFallbackContent(entry, category, level);
-            fullContent += '\n\n';
+            const promise = generateTopicSpecificContent(entry, category, level)
+                .then(content => {
+                    const plainTextContent = content.replace(/[#*]/g, '').replace(/\n{2,}/g, '\n');
+                    return `Level ${level} - ${entry}\n${plainTextContent}\n`;
+                })
+                .catch(error => {
+                    console.error('Error generating content for', entry, ':', error);
+                    return '';
+                });
+            downloadPromises.push(promise);
         });
     });
 
-    const blob = new Blob([fullContent], { type: 'text/plain;charset=utf-8' });
+    Promise.all(downloadPromises).then(contents => {
+        const fullContent = contents.join('\n');
+        const blob = new Blob([fullContent], { type: 'text/plain;charset=utf-8' });
 
-    const url = window.URL.createObjectURL(blob);
-    const a = document.createElement('a');
-    a.href = url;
-    a.download = `${category.replace(/[^a-z0-9]/gi, '_').toLowerCase()}_complete_research.txt`;
+        const url = window.URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `${category.replace(/[^a-z0-9]/gi, '_').toLowerCase()}_complete_research.txt`;
 
-    a.click();
-    window.URL.revokeObjectURL(url);
+        a.click();
+        window.URL.revokeObjectURL(url);
+    });
 }
 </script>
-</head>
 <body>
 <div class="overlay"></div>
 <div class="container">
-    <h1>AI ICEBERG GENERATOR</h1>
-    <p>Enter a category to generate an iceberg chart by the AI:</p>
-    <input type="text" id="categoryInput" placeholder="e.g., Space Exploration">
-    <button id="generateBtn">Generate</button>
+    <h1>AI Iceberg Generator</h1>
+    <input type="text" id="categoryInput" placeholder="Enter a topic...">
+    <button id="generateBtn">Generate Iceberg</button>
+    <button id="downloadAllBtn" onclick="downloadAllResearch()" style="display: none;">Download All Research</button>
     <div id="icebergChart" class="iceberg-chart"></div>
-    <button id="downloadAllBtn" class="download-btn" onclick="downloadAllResearch()" style="display: none;">
-        Download Complete Research
-    </button>
 </div>
+
 <script defer src="https://static.cloudflareinsights.com/beacon.min.js/v8c78df7c7c0f484497ecbca7046644da1771523124516" integrity="sha512-8DS7rgIrAmghBFwoOTujcf6D9rXvH8xm8JQ1Ja01h9QX8EzXldiszufYa4IFfKdLUKTTrnSFXLDkUEOTrZQ8Qg==" data-cf-beacon='{"version":"2024.11.0","token":"4c6229722a6346bc8eb5cb0e5eae5d41","server_timing":{"name":{"cfCacheStatus":true,"cfEdge":true,"cfExtPri":true,"cfL4":true,"cfOrigin":true,"cfSpeedBrain":true},"location_startswith":null}}' crossorigin="anonymous"></script>
 </body></html>
