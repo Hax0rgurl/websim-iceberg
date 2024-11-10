@@ -382,12 +382,60 @@ const generateDetailedFact = (entry, category, level) => {
     return formatResearchDocument(researchDoc);
 };
 
-const mockFacts = {
-    generateFact: (entry, category) => {
-        const level = Math.floor(Math.random() * 7) + 1;
-        return generateDetailedFact(entry, category, level);
-    }
+const generatePanelContent = (entry, category, level) => {
+    const depth = ['Basic', 'Intermediate', 'Advanced', 'Expert', 'Theoretical', 'Classified', 'Ultimate'][level - 1];
+    return `
+${depth} Level Overview of ${entry}
+
+This ${depth.toLowerCase()}-level examination covers ${entry} within the context of ${category}.
+${level > 4 ? 'This represents specialized knowledge that few fully understand.' : 'This represents core knowledge in the field.'}
+
+Key Points:
+- Historical Context: How ${entry} emerged and evolved
+- Core Concepts: Main principles and frameworks
+- Current Understanding: Modern interpretations
+- Practical Applications: Real-world usage and implications
+
+${generateContentBreakdown(entry, category, level)}
+`;
 };
+
+// Modify showFact function
+function showFact(entry, category, level) {
+    const modal = document.getElementById('factModal');
+    const factTitle = document.getElementById('factTitle');
+    const factContent = document.getElementById('factContent');
+    
+    factTitle.textContent = entry;
+    factContent.textContent = generatePanelContent(entry, category, level);
+    modal.style.display = 'block';
+
+    // Store full research for download
+    modal.dataset.fullResearch = generateDetailedFact(entry, category, level);
+}
+
+// Update downloadResearch function
+function downloadResearch() {
+    const modal = document.getElementById('factModal');
+    const title = document.getElementById('factTitle').textContent;
+    const content = modal.dataset.fullResearch;
+    
+    if (!content || !title) return;
+    
+    const blob = new Blob([content], { type: 'text/plain;charset=utf-8' });
+    const url = window.URL.createObjectURL(blob);
+    
+    const a = document.createElement('a');
+    a.style.display = 'none';
+    a.href = url;
+    a.download = `${title.replace(/[^a-z0-9]/gi, '_').toLowerCase()}_research.txt`;
+    
+    document.body.appendChild(a);
+    a.click();
+    
+    window.URL.revokeObjectURL(url);
+    a.remove();
+}
 
 async function generateIceberg() {
     const category = document.getElementById('categoryInput').value;
@@ -410,37 +458,6 @@ function closeModal() {
     document.getElementById('factModal').style.display = 'none';
 }
 
-function showFact(entry, category) {
-    const modal = document.getElementById('factModal');
-    const factTitle = document.getElementById('factTitle');
-    const factContent = document.getElementById('factContent');
-    
-    factTitle.textContent = entry;
-    factContent.textContent = mockFacts.generateFact(entry, category);
-    modal.style.display = 'block';
-}
-
-function downloadResearch() {
-    const title = document.getElementById('factTitle').textContent;
-    const content = document.getElementById('factContent').textContent;
-    
-    if (!content || !title) return;
-    
-    const blob = new Blob([content], { type: 'text/plain;charset=utf-8' });
-    const url = window.URL.createObjectURL(blob);
-    
-    const a = document.createElement('a');
-    a.style.display = 'none';
-    a.href = url;
-    a.download = `${title.replace(/[^a-z0-9]/gi, '_').toLowerCase()}_research.txt`;
-    
-    document.body.appendChild(a);
-    a.click();
-    
-    window.URL.revokeObjectURL(url);
-    a.remove();
-}
-
 function displayIceberg(icebergData, category) {
     const icebergChart = document.getElementById('icebergChart');
     icebergChart.innerHTML = '';
@@ -461,7 +478,7 @@ function displayIceberg(icebergData, category) {
         levelData.entries.forEach(entry => {
             const listItem = document.createElement('li');
             listItem.textContent = entry;
-            listItem.onclick = () => showFact(entry, category);
+            listItem.onclick = () => showFact(entry, category, levelData.level);
             entriesList.appendChild(listItem);
         });
 
