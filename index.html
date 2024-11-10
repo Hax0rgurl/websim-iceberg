@@ -163,7 +163,7 @@ button:hover {
     </button>
 </div>
 <script>
-async function getAIResponse(prompt, data) {
+async function generateTopicSpecificData(category) {
     try {
         const response = await fetch('/api/ai_completion', {
             method: 'POST',
@@ -171,106 +171,253 @@ async function getAIResponse(prompt, data) {
                 'Content-Type': 'application/json',
                 'Accept': 'application/json',
             },
-            body: JSON.stringify({ prompt, data })
-        });
-        return await response.json();
-    } catch (error) {
-        console.error('Error fetching AI response:', error);
-        throw error;
-    }
-}
+            body: JSON.stringify({
+                prompt: `Generate an iceberg chart data for "${category}" with 7 levels of depth. Format the response as a JSON object with level1 through level7 arrays containing 3 topics each.
 
-async function generateTopicSpecificData(category) {
-    try {
-        const result = await getAIResponse(
-            `Generate an iceberg chart for "${category}" with 7 levels of increasing obscurity.
-            Format as JSON with levels 1-7, each containing 3 entries.
-            
-            <typescript-interface>
-            interface IcebergLevel {
-                level: number;
-                entries: string[];
-            }
-            </typescript-interface>
-            
-            <example>
-            {
-                "levels": [
-                    {"level": 1, "entries": ["Basic fact 1", "Basic fact 2", "Basic fact 3"]},
-                    {"level": 2, "entries": ["Intermediate fact 1", "Intermediate fact 2", "Intermediate fact 3"]}
-                ]
-            }
-            </example>`,
-            category
-        );
-        return result.levels;
+                <typescript-interface>
+                interface Response {
+                    level1: string[];
+                    level2: string[];
+                    level3: string[];
+                    level4: string[];
+                    level5: string[];
+                    level6: string[];
+                    level7: string[];
+                }
+                </typescript-interface>
+                <example>
+                {
+                    "level1": ["Basic Topic 1", "Basic Topic 2", "Basic Topic 3"],
+                    "level2": ["Intermediate Topic 1", "Intermediate Topic 2", "Intermediate Topic 3"],
+                    "level3": ["Advanced Topic 1", "Advanced Topic 2", "Advanced Topic 3"],
+                    "level4": ["Expert Topic 1", "Expert Topic 2", "Expert Topic 3"], 
+                    "level5": ["Speculative Topic 1", "Speculative Topic 2", "Speculative Topic 3"],
+                    "level6": ["Classified Topic 1", "Classified Topic 2", "Classified Topic 3"],
+                    "level7": ["Mystery Topic 1", "Mystery Topic 2", "Mystery Topic 3"]
+                }
+                </example>`,
+                data: category
+            })
+        });
+        const data = await response.json();
+        return data;
     } catch (error) {
-        console.error('Error generating iceberg data:', error);
+        console.error('Error generating topic data:', error);
         return generateFallbackData(category);
     }
 }
 
+function generateFallbackData(category) {
+    return {
+        "level1": [
+            `${category} Basic Topic 1`,
+            `${category} Basic Topic 2`,
+            `${category} Basic Topic 3`
+        ],
+        "level2": [
+            `${category} Intermediate Topic 1`, 
+            `${category} Intermediate Topic 2`,
+            `${category} Intermediate Topic 3`
+        ],
+        "level3": [
+            `${category} Advanced Topic 1`,
+            `${category} Advanced Topic 2`,
+            `${category} Advanced Topic 3`
+        ],
+        "level4": [
+            `${category} Expert Topic 1`,
+            `${category} Expert Topic 2`,
+            `${category} Expert Topic 3`
+        ],
+        "level5": [
+            `${category} Speculative Topic 1`,
+            `${category} Speculative Topic 2`,
+            `${category} Speculative Topic 3`
+        ],
+        "level6": [
+            `${category} Classified Topic 1`,
+            `${category} Classified Topic 2`,
+            `${category} Classified Topic 3`
+        ],
+        "level7": [
+            `${category} Mystery Topic 1`,
+            `${category} Mystery Topic 2`,
+            `${category} Mystery Topic 3`
+        ]
+    };
+}
+
 async function generateTopicSpecificContent(entry, category, level) {
     try {
-        const result = await getAIResponse(
-            `Generate detailed markdown content about "${entry}" from category "${category}" at level ${level}.
-            Include description, philosophical insights, and research details.
-            
-            <typescript-interface>
-            interface Content {
-                markdown: string;
-            }
-            </typescript-interface>
-            
-            <example>
-            {
-                "markdown": "### Topic Name\n\n**Description**: Detailed explanation...\n\n**Insights**: Philosophy..."
-            }
-            </example>`,
-            { entry, category, level }
-        );
-        return result.markdown;
+        const response = await fetch('/api/ai_completion', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                'Accept': 'application/json',
+            },
+            body: JSON.stringify({
+                prompt: `Generate detailed markdown content for the topic "${entry}" at level ${level} in the category "${category}". Include description, philosophical insights, and AI image generation prompts.
+
+                <typescript-interface>
+                interface Response {
+                    content: string;
+                }
+                </typescript-interface>
+                <example>
+                {
+                    "content": "### Level ${level}\\n\\n**1. ${entry}**\\n\\n- **Description**:\\n  Detailed analysis...\\n\\n- **Philosophical Insights**:\\n  Deep thoughts...\\n\\n- **AI Image Generation Prompts**:\\n  - Prompt 1\\n  - Prompt 2\\n  - Prompt 3"
+                }
+                </example>`,
+                data: {
+                    entry,
+                    category,
+                    level
+                }
+            })
+        });
+        const data = await response.json();
+        return data.content;
     } catch (error) {
         console.error('Error generating content:', error);
-        return `# ${entry}\n\nContent generation failed. Please try again.`;
+        return generateFallbackContent(entry, category, level);
     }
 }
 
-async function displayIceberg(icebergData, category) {
-    const icebergChart = document.getElementById('icebergChart');
-    icebergChart.innerHTML = '<p>Generating chart...</p>';
+function generateFallbackContent(entry, category, level) {
+    const levelTitles = {
+        1: 'Level 1: Surface',
+        2: 'Level 2: Subsurface',
+        3: 'Level 3: Deep',
+        4: 'Level 4: Expert Level',
+        5: 'Level 5: Speculative/Theoretical Level',
+        6: 'Level 6: Classified Level',
+        7: 'Level 7: Ultimate Mysteries Level'
+    };
+
+    const descriptions = {
+        1: `Provide a vivid and sensory-driven description of ${entry}, emphasizing details that bring the scene to life.`,
+        2: `Offer a more detailed analysis of ${entry}, focusing on its background and lesser-known aspects.`,
+        3: `Present an advanced narrative involving ${entry}, exploring its complexities and contradictions.`,
+        4: `Provide an in-depth exploration of ${entry}, including its historical significance and influence.`,
+        5: `Explore speculative theories about ${entry}, focusing on mysteries or unexplained phenomena.`,
+        6: `Delve into secretive or obscure aspects of ${entry}, focusing on partially known or unverified details.`,
+        7: `Investigate the ultimate, unresolved aspects of ${entry}, delving into its most mysterious characteristics.`
+    };
+
+    const philosophicalInsights = {
+        1: `Reflect on what ${entry} represents symbolically about society or the human condition.`,
+        2: `Dive deeper into how ${entry} reflects on human psychology and cultural shifts.`,
+        3: `Discuss how ${entry} challenges our understanding and perspectives.`,
+        4: `Analyze controversial discussions and expert opinions surrounding ${entry}.`,
+        5: `Consider how ${entry} makes us question our reality and what we know.`,
+        6: `Contemplate the implications of secrecy surrounding ${entry}, and what it reveals about knowledge and power.`,
+        7: `Ponder the fundamental secrets of ${entry} and how it challenges our understanding of existence.`
+    };
+
+    const aiPrompts = {
+        1: [
+            `Describe a detailed visual scene of ${entry}, focusing on specific features.`,
+            `Highlight an atmospheric aspect of ${entry}, like lighting or mood.`,
+            `Create a different angle or representation of ${entry} that evokes a distinct feeling.`
+        ],
+        2: [
+            `Show ${entry} in an evolving state or contrast it with an earlier version.`,
+            `Include visual prompts focusing on the environment or context around ${entry}.`,
+            `Highlight unique patterns or symbols related to ${entry}.`
+        ],
+        3: [
+            `Create a visual scene that captures the intricate details of ${entry}.`,
+            `Focus on dramatic contrasts or unusual perspectives of ${entry} to highlight depth.`,
+            `Provide prompts that evoke the complexity and subtleties of ${entry}.`
+        ],
+        4: [
+            `Illustrate a detailed visual involving multiple facets of ${entry}.`,
+            `Highlight a controversial or lesser-seen aspect of ${entry}.`,
+            `Generate imagery that includes symbolic elements reflecting ${entry}'s influence.`
+        ],
+        5: [
+            `Visualize speculative or surreal versions of ${entry}.`,
+            `Highlight mysterious elements of ${entry} in a visually striking way.`,
+            `Create an illustration that evokes a sense of the unknown or uncanny around ${entry}.`
+        ],
+        6: [
+            `Depict ${entry} in a mysterious, partially obscured way.`,
+            `Highlight secrecy using elements like shadows or symbols of authority related to ${entry}.`,
+            `Create a visual with a hint of conspiracy or hidden truth about ${entry}.`
+        ],
+        7: [
+            `Visualize ${entry} with surreal or otherworldly elements, challenging perception.`,
+            `Highlight existential or reality-defying aspects of ${entry} in a compelling way.`,
+            `Create imagery that evokes deep philosophical reflection on ${entry}, pushing imagination boundaries.`
+        ]
+    };
+
+    const content = `
+### ${levelTitles[level]}
+
+**1. ${entry}**
+
+- **Description**: 
+  ${descriptions[level]}
+
+- **Philosophical Insights**: 
+  ${philosophicalInsights[level]}
+
+- **AI Image Generation Prompts**:
+${aiPrompts[level].map(prompt => `  - ${prompt}`).join('\n')}
+`;
+
+    return content;
+}
+
+async function generateIceberg() {
+    const category = document.getElementById('categoryInput').value.trim();
+    if (!category) return;
 
     try {
-        icebergChart.innerHTML = '';
+        const topicData = await generateTopicSpecificData(category);
+        const icebergData = Object.entries(topicData).map(([levelKey, entries]) => ({
+            level: parseInt(levelKey.replace('level', '')),
+            entries: entries
+        }));
 
-        icebergData.forEach(levelData => {
-            const levelDiv = document.createElement('div');
-            levelDiv.className = 'level';
+        displayIceberg(icebergData, category);
+    } catch (error) {
+        console.error('Error generating iceberg:', error);
+    }
+}
 
-            const levelTitle = document.createElement('h2');
-            levelTitle.className = 'level-title';
-            levelTitle.textContent = `Level ${levelData.level} - ${getLevelTitle(levelData.level)}`;
-            levelDiv.appendChild(levelTitle);
+function displayIceberg(icebergData, category) {
+    const icebergChart = document.getElementById('icebergChart');
+    icebergChart.innerHTML = '';
 
-            const entriesList = document.createElement('ul');
-            entriesList.className = 'entries';
+    icebergData.forEach(levelData => {
+        const levelDiv = document.createElement('div');
+        levelDiv.className = 'level';
 
-            levelData.entries.forEach(entry => {
-                const entryItem = document.createElement('li');
-                entryItem.textContent = entry;
-                entryItem.onclick = () => showFact(entry, category, levelData.level, entryItem);
-                entriesList.appendChild(entryItem);
-            });
+        const levelTitle = document.createElement('h2');
+        levelTitle.className = 'level-title';
+        levelTitle.textContent = `Level ${levelData.level} - ${getLevelTitle(levelData.level)}`;
+        levelDiv.appendChild(levelTitle);
 
-            levelDiv.appendChild(entriesList);
-            icebergChart.appendChild(levelDiv);
+        const entriesList = document.createElement('ul');
+        entriesList.className = 'entries';
+
+        levelData.entries.forEach(entry => {
+            const entryItem = document.createElement('li');
+            entryItem.textContent = entry;
+            entryItem.onclick = async () => {
+                const content = await generateTopicSpecificContent(entry, category, levelData.level);
+                showFact(content, entry, category, levelData.level, entryItem);
+            };
+            entriesList.appendChild(entryItem);
         });
 
-        document.getElementById('downloadAllBtn').style.display = 'block';
-    } catch (error) {
-        icebergChart.innerHTML = '<p>Error generating chart. Please try again.</p>';
-        console.error('Display error:', error);
-    }
+        levelDiv.appendChild(entriesList);
+        icebergChart.appendChild(levelDiv);
+    });
+
+    document.getElementById('downloadAllBtn').style.display = 'block';
 }
 
 function getLevelTitle(level) {
@@ -286,14 +433,20 @@ function getLevelTitle(level) {
     return levelTitles[level] || '';
 }
 
-async function showFact(entry, category, level, element) {
-    const panel = document.createElement('div');
-    panel.className = 'panel-content';
-    panel.innerHTML = '<p>Loading content...</p>';
-    
-    try {
-        const content = await generateTopicSpecificContent(entry, category, level);
-        panel.innerHTML = marked.parse(content);
+function showFact(content, entry, category, level, element) {
+    document.querySelectorAll('.panel-content.active').forEach(panel => {
+        if (panel !== element.nextElementSibling) {
+            panel.classList.remove('active');
+        }
+    });
+
+    if (!element.nextElementSibling || !element.nextElementSibling.classList.contains('panel-content')) {
+        const panel = document.createElement('div');
+        panel.className = 'panel-content';
+
+        const contentDiv = document.createElement('div');
+        contentDiv.innerHTML = marked.parse(content);
+        panel.appendChild(contentDiv);
 
         const downloadBtn = document.createElement('button');
         downloadBtn.className = 'download-panel-btn';
@@ -306,22 +459,13 @@ async function showFact(entry, category, level, element) {
 
         element.parentNode.insertBefore(panel, element.nextSibling);
         setTimeout(() => panel.classList.add('active'), 0);
-    } catch (error) {
-        panel.innerHTML = '<p>Error loading content. Please try again.</p>';
+    } else {
+        element.nextElementSibling.classList.toggle('active');
     }
 }
 
-function generateIceberg() {
-    const category = document.getElementById('categoryInput').value.trim();
-    if (!category) return;
-
-    generateTopicSpecificData(category)
-        .then(icebergData => displayIceberg(icebergData, category))
-        .catch(error => console.error('Error in generating iceberg:', error));
-}
-
 function downloadSingleEntryResearch(entry, category, level) {
-    const content = generateTopicSpecificContent(entry, category, level);
+    const content = generateFallbackContent(entry, category, level);
     const plainTextContent = content.replace(/[#*]/g, '').replace(/\n{2,}/g, '\n');
 
     const blob = new Blob([plainTextContent], { type: 'text/plain;charset=utf-8' });
@@ -355,7 +499,7 @@ function downloadAllResearch() {
         entries.forEach(entryItem => {
             const entry = entryItem.textContent;
             fullContent += `\n--- ${entry} ---\n`;
-            fullContent += generateTopicSpecificContent(entry, category, level);
+            fullContent += generateFallbackContent(entry, category, level);
             fullContent += '\n\n';
         });
     });
