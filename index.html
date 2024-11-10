@@ -165,25 +165,45 @@ button:hover {
 </div>
 <script>
 async function generateTopicSpecificContent(entry, category, level) {
-    // content MUST ABSOLUTELY NEVER BE SIMULATED. ADD THE WEBSIM API AI DATA HERE.
-    return `## ${entry}
+    try {
+        const response = await fetch('/api/ai_completion', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                'Accept': 'application/json',
+            },
+            body: JSON.stringify({ 
+                prompt: `Generate detailed markdown content for the iceberg entry described below.
 
-This is detailed information about **${entry}** at level **${level}** of the **${category}** iceberg chart.
+<typescript-interface>
+interface Response {
+  content: string;
+}
+</typescript-interface>
+<example>
 
-**Description:**
+{
+  "content": "## ${entry}\\n\\n### Description\\nDetailed description here...\\n\\n### Philosophical Insights\\nSome insights here...\\n\\n### AI Image Generation Prompts\\n- Prompt 1\\n- Prompt 2\\n- Prompt 3"
+}
+</example>
 
-Lorem ipsum dolor sit amet, consectetur adipiscing elit. Phasellus imperdiet...
+The content should include:
 
-**Philosophical Insights:**
+- A brief overview of the entry.
+- Detailed description appropriate for level ${level} (explain that level's depth).
+- Relevant philosophical insights.
+- AI image generation prompts related to the entry.
 
-Vestibulum ante ipsum primis in faucibus orci luctus et ultrices posuere...
-
-**AI Image Generation Prompts:**
-
-- Prompt 1
-- Prompt 2
-- Prompt 3
-`;
+Use proper markdown formatting.`,
+                data: `Entry: ${entry}\nCategory: ${category}\nLevel: ${level}`
+            }),
+        });
+        const data = await response.json();
+        return data.content;
+    } catch (error) {
+        console.error('Error fetching AI response:', error);
+        return 'Error occurred while fetching content.';
+    }
 }
 
 function generateTopicSpecificData(category) {
