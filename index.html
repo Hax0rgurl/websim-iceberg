@@ -403,6 +403,20 @@ ${generateContentBreakdown(entry, category, level)}
 `;
 };
 
+// Add this function after the other functions
+function generateIceberg() {
+    const category = document.getElementById('categoryInput').value;
+    if (!category) return;
+
+    const topicData = generateTopicSpecificData(category);
+    const icebergData = Object.entries(topicData).map(([level, entries], index) => ({
+        level: index + 1,
+        entries: entries
+    }));
+
+    displayIceberg(icebergData, category);
+}
+
 // Modify showFact function
 function showFact(entry, category, level) {
     const modal = document.getElementById('factModal');
