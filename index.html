@@ -215,19 +215,58 @@ function getLevelTitle(level) {
 
 // Fetch iceberg data based on the category input
 async function generateTopicSpecificData(category) {
-    const response = await fetch('/api/ai_completion', {
-        method: 'POST',
-        headers: {
-            'Content-Type': 'application/json',
-            'Accept': 'application/json',
-        },
-        body: JSON.stringify({
-            prompt: `Generate an iceberg chart for the category "${category}". Provide entries for each level from 1 to 7, progressively more obscure topics.`,
-            data: `Category: ${category}`
-        })
-    });
-    const data = await response.json();
-    return data.levels || [];
+    try {
+        const response = await fetch('/api/ai_completion', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                'Accept': 'application/json',
+            },
+            body: JSON.stringify({
+                prompt: `Generate an iceberg chart for the category "${category}". Provide entries for each level from 1 to 7, progressively more obscure topics.
+
+Respond with a JSON object in the following format:
+
+<typescript-interface>
+interface Response {
+  levels: {
+    level: number;
+    entries: string[];
+  }[];
+}
+</typescript-interface>
+<example>
+{
+  "levels": [
+    {
+      "level": 1,
+      "entries": ["Topic A", "Topic B", "Topic C"]
+    },
+    {
+      "level": 2,
+      "entries": ["Topic D", "Topic E", "Topic F"]
+    }
+    // ... levels 3 to 7
+  ]
+}
+</example>
+`,
+                data: `Category: ${category}`
+            })
+        });
+        const data = await response.json();
+        console.log('Iceberg data:', data);
+        // Verify that data.levels is an array
+        if (Array.isArray(data.levels)) {
+            return data.levels;
+        } else {
+            console.error('Invalid data format received:', data);
+            return [];
+        }
+    } catch (error) {
+        console.error('Error fetching iceberg data:', error);
+        return [];
+    }
 }
 
 // Display iceberg chart based on category
@@ -315,19 +354,45 @@ async function createPanelContent(entry, category, level) {
 
 // Fetch detailed content for a specific entry
 async function generateTopicSpecificContent(entry, category, level) {
-    const response = await fetch('/api/ai_completion', {
-        method: 'POST',
-        headers: {
-            'Content-Type': 'application/json',
-            'Accept': 'application/json',
-        },
-        body: JSON.stringify({
-            prompt: `Provide information on "${entry}" in the category "${category}" at level ${level}.`,
-            data: `Entry: ${entry}, Category: ${category}, Level: ${level}`
-        })
-    });
-    const data = await response.json();
-    return data.content || 'Content unavailable';
+    try {
+        const response = await fetch('/api/ai_completion', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                'Accept': 'application/json',
+            },
+            body: JSON.stringify({
+                prompt: `Provide detailed information on "${entry}" in the category "${category}" at level ${level}.
+
+Respond with a JSON object in the following format:
+
+<typescript-interface>
+interface Response {
+  content: string;
+}
+</typescript-interface>
+<example>
+{
+  "content": "Detailed explanation of the topic."
+}
+</example>
+`,
+                data: `Entry: ${entry}, Category: ${category}, Level: ${level}`
+            })
+        });
+        const data = await response.json();
+        console.log('Content data:', data);
+        // Ensure that data.content is a string
+        if (typeof data.content === 'string') {
+            return data.content;
+        } else {
+            console.error('Invalid content format received:', data);
+            return 'Content unavailable';
+        }
+    } catch (error) {
+        console.error('Error fetching content for entry:', error);
+        return 'Content unavailable';
+    }
 }
 
 // Download research content for a single entry
