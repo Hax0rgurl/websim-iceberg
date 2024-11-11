@@ -295,17 +295,38 @@ ${fact.controversy ? `**Controversy/Mystery**: ${fact.controversy}` : ''}
         }
     }
 
+    async function downloadAllResearch() {
         try {
-            const content = `
---- ${fact.name} ---
+            let content = '=== ICEBERG RESEARCH ===\n\n';
+            
+            icebergData.forEach(level => {
+                content += `\n=== LEVEL ${level.depth}: ${level.title} ===\n\n`;
+                
+                level.facts.forEach(fact => {
+                    content += `--- ${fact.name} ---\n\n`;
+                    content += `Description: ${fact.description}\n\n`;
+                    content += `Historical Significance: ${fact.significance}\n\n`;
+                    if (fact.controversy) {
+                        content += `Controversy/Mystery: ${fact.controversy}\n\n`;
+                    }
+                    content += '-'.repeat(50) + '\n\n';
+                });
+            });
 
-Description: ${fact.description}
-
-Historical Significance: ${fact.significance}
-
-${fact.controversy ? `Controversy/Mystery: ${fact.controversy}` : ''}
-`.replace(/[#*]/g, '').replace(/\n{2,}/g, '\n');
-
+            // Create blob and download
+            const blob = new Blob([content], { type: 'text/plain' });
+            const url = window.URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = 'iceberg-research.txt';
+            document.body.appendChild(a);
+            a.click();
+            window.URL.revokeObjectURL(url);
+            document.body.removeChild(a);
+        } catch (error) {
+            console.error('Error downloading research:', error);
+            alert('Error downloading research');
+        }
     }
 </script>
 <script defer src="https://static.cloudflareinsights.com/beacon.min.js/v8c78df7c7c0f484497ecbca7046644da1771523124516" integrity="sha512-8DS7rgIrAmghBFwoOTujcf6D9rXvH8xm8JQ1Ja01h9QX8EzXldiszufYa4IFfKdLUKTTrnSFXLDkUEOTrZQ8Qg==" data-cf-beacon='{"version":"2024.11.0","token":"4c6229722a6346bc8eb5cb0e5eae5d41","server_timing":{"name":{"cfCacheStatus":true,"cfEdge":true,"cfExtPri":true,"cfL4":true,"cfOrigin":true,"cfSpeedBrain":true},"location_startswith":null}}' crossorigin="anonymous"></script>
