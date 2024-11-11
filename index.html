@@ -182,65 +182,56 @@
                     'Accept': 'application/json',
                 },
                 body: JSON.stringify({
-                    prompt: `Generate a 7-level research iceberg for the topic: "${topic}". 
+                    prompt: `Generate a factually accurate 7-level research iceberg for the topic: "${topic}". 
                     Each level should have EXACTLY 3 facts/items/examples, getting progressively more obscure and mysterious.
                     
-                    Guidelines:
-                    - Level 1: Common knowledge, widely known examples
-                    - Level 2: Slightly less known but still recognizable
-                    - Level 3: Enthusiast-level knowledge
-                    - Level 4: Specialist knowledge and rare examples
-                    - Level 5: Obscure historical or technical details
-                    - Level 6: Rare, forgotten, or hidden examples
-                    - Level 7: Ultra-rare, mysterious, or controversial cases
-
-                    For example:
-                    - Cars: From popular models to ultra-rare recalled prototypes
-                    - Liminal Spaces: From empty malls to unexplained architectural anomalies
-                    - Video Games: From mainstream hits to lost/unreleased titles
+                    Requirements:
+                    - All information must be factually accurate and verifiable
+                    - Each section (description, significance, controversy) must contain 2-3 complete sentences
+                    - If the user's topic includes "DO NOT" or similar negative instructions, those elements must be completely omitted
+                    - Facts should not be fabricated or embellished
                     
-<typescript-interface>
-interface Response {
-    levels: {
-        depth: number;
-        title: string;
-        facts: Array<{
-            name: string;
-            description: string;
-            significance: string;
-            controversy?: string;
-        }>;
-    }[];
-}
-</typescript-interface>
-<example>
-{
-    "levels": [
-        {
-            "depth": 1,
-            "title": "Surface Knowledge",
-            "facts": [
-                {
-                    "name": "Example 1",
-                    "description": "Common knowledge fact",
-                    "significance": "Widely known importance",
-                    "controversy": "Optional controversy"
-                },
-                {
-                    "name": "Example 2",
-                    "description": "Another common fact",
-                    "significance": "Basic significance"
-                },
-                {
-                    "name": "Example 3",
-                    "description": "Third surface level fact",
-                    "significance": "Basic importance"
-                }
-            ]
-        }
-    ]
-}
-</example>`,
+                    Guidelines:
+                    - Level 1: Common knowledge, widely known examples with detailed factual backing
+                    - Level 2: Slightly less known but still recognizable, with historical documentation
+                    - Level 3: Enthusiast-level knowledge with academic sources
+                    - Level 4: Specialist knowledge and rare examples from primary sources
+                    - Level 5: Obscure historical or technical details from verified archives
+                    - Level 6: Rare, forgotten, or hidden examples with documented evidence
+                    - Level 7: Ultra-rare, mysterious, or controversial cases with scholarly backing
+                    
+                    <typescript-interface>
+                    interface Response {
+                        levels: {
+                            depth: number;
+                            title: string;
+                            facts: Array<{
+                                name: string;
+                                description: string;  // 2-3 sentences
+                                significance: string; // 2-3 sentences
+                                controversy?: string; // 2-3 sentences if included
+                            }>;
+                        }[];
+                    }
+                    </typescript-interface>
+                    <example>
+                    {
+                        "levels": [
+                            {
+                                "depth": 1,
+                                "title": "Surface Knowledge",
+                                "facts": [
+                                    {
+                                        "name": "Example 1",
+                                        "description": "This is a verified fact with clear documentation. It represents a fundamental aspect of the topic that can be easily researched. Additional context provides more depth to the understanding.",
+                                        "significance": "The historical impact of this fact is well documented through multiple sources. Its influence continues to shape developments in the field today. Research papers frequently cite this as a cornerstone example.",
+                                        "controversy": "While generally accepted, some scholars debate specific aspects of this fact. Different interpretations have emerged over time based on new evidence. These discussions have led to valuable academic discourse."
+                                    }
+                                ]
+                            }
+                        ]
+                    }
+                    </example>`,
                     data: topic
                 })
             });
