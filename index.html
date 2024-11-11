@@ -58,20 +58,16 @@
             transition: background 0.3s;
             font-weight: normal;
         }
-
         .action-button:hover {
             background: rgba(255, 255, 255, 0.7);
         }
-
         .action-button.generating {
             background: linear-gradient(90deg, #ff0000, #ff9900, #33cc33, #00ccff, #9933ff);
             background-size: 300% 300%;
             animation: rainbowShimmer 2s linear infinite;
             color: blue;
             font-weight: bold;
-            border: none;
         }
-
         @keyframes rainbowShimmer {
             0% { background-position: 0% 50%; }
             100% { background-position: 100% 50%; }
@@ -263,7 +259,7 @@ interface Response {
     }
 
     function generateEntryContent(fact) {
-        return marked.parse(`
+        return `
 ### ${fact.name}
 
 **Description**: ${fact.description}
@@ -271,7 +267,7 @@ interface Response {
 **Historical Significance**: ${fact.significance}
 
 ${fact.controversy ? `**Controversy/Mystery**: ${fact.controversy}` : ''}
-`);
+`;
     }
 
     function showFact(fact, element) {
@@ -285,7 +281,13 @@ ${fact.controversy ? `**Controversy/Mystery**: ${fact.controversy}` : ''}
         if (!element.nextElementSibling || !element.nextElementSibling.classList.contains('panel-content')) {
             const panel = document.createElement('div');
             panel.className = 'panel-content';
-            panel.innerHTML = generateEntryContent(fact);
+            panel.innerHTML = marked.parse(generateEntryContent(fact));
+
+            const downloadBtn = document.createElement('button');
+            downloadBtn.className = 'download-panel-btn action-button';
+            downloadBtn.textContent = 'Download Entry';
+            downloadBtn.onclick = () => downloadSingleEntry(fact);
+            panel.appendChild(downloadBtn);
 
             element.parentNode.insertBefore(panel, element.nextSibling);
 
@@ -295,38 +297,73 @@ ${fact.controversy ? `**Controversy/Mystery**: ${fact.controversy}` : ''}
         }
     }
 
-    async function downloadAllResearch() {
-        try {
-            let content = '=== ICEBERG RESEARCH ===\n\n';
-            
-            icebergData.forEach(level => {
-                content += `\n=== LEVEL ${level.depth}: ${level.title} ===\n\n`;
-                
-                level.facts.forEach(fact => {
-                    content += `--- ${fact.name} ---\n\n`;
-                    content += `Description: ${fact.description}\n\n`;
-                    content += `Historical Significance: ${fact.significance}\n\n`;
-                    if (fact.controversy) {
-                        content += `Controversy/Mystery: ${fact.controversy}\n\n`;
-                    }
-                    content += '-'.repeat(50) + '\n\n';
-                });
+    function displayIceberg(levels) {
+        const container = document.getElementById('icebergChart');
+
+        levels.forEach((level, index) => {
+            const levelDiv = document.createElement('div');
+            levelDiv.className = 'level';
+
+            const titleEl = document.createElement('h2');
+            titleEl.className = 'level-title';
+            titleEl.textContent = `Level ${level.depth} - ${level.title}`;
+            levelDiv.appendChild(titleEl);
+
+            const entriesList = document.createElement('ul');
+            entriesList.className = 'entries';
+
+            level.facts.forEach((fact, i) => {
+                const li = document.createElement('li');
+                li.textContent = fact.name;
+                li.onclick = () => showFact(fact, li);
+                li.style.animationDelay = `${(index * 0.3) + (i * 0.1)}s`;
+                entriesList.appendChild(li);
             });
 
-            // Create blob and download
-            const blob = new Blob([content], { type: 'text/plain' });
-            const url = window.URL.createObjectURL(blob);
-            const a = document.createElement('a');
-            a.href = url;
-            a.download = 'iceberg-research.txt';
-            document.body.appendChild(a);
-            a.click();
-            window.URL.revokeObjectURL(url);
-            document.body.removeChild(a);
-        } catch (error) {
-            console.error('Error downloading research:', error);
-            alert('Error downloading research');
-        }
+            levelDiv.appendChild(entriesList);
+            container.appendChild(levelDiv);
+        });
+    }
+
+    function downloadSingleEntry(fact) {
+        const content = generateEntryContent(fact).replace(/[#*]/g, '').replace(/\n{2,}/g, '\n');
+        const blob = new Blob([content], { type: 'text/plain;charset=utf-8' });
+        const url = URL.createObjectURL(blob);
+
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `${fact.name.replace(/[^a-z0-9]/gi, '_').toLowerCase()}_research.txt`;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+    }
+
+    function downloadAllResearch() {
+        const category = document.getElementById('categoryInput').value.trim();
+        if (!category) return;
+
+        let fullContent = `COMPLETE RESEARCH: ${category.toUpperCase()}\n\n`;
+
+        icebergData.forEach(level => {
+            fullContent += `\n=== Level ${level.depth} - ${level.title} ===\n\n`;
+
+            level.facts.forEach(fact => {
+                const content = generateEntryContent(fact).replace(/[#*]/g, '').replace(/\n{2,}/g, '\n');
+                fullContent += `--- ${fact.name} ---\n${content}\n\n`;
+            });
+        });
+
+        const blob = new Blob([fullContent], { type: 'text/plain;charset=utf-8' });
+        const url = URL.createObjectURL(blob);
+
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `${category.replace(/[^a-z0-9]/gi, '_').toLowerCase()}_complete_research.txt`;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
     }
 </script>
 <script defer src="https://static.cloudflareinsights.com/beacon.min.js/v8c78df7c7c0f484497ecbca7046644da1771523124516" integrity="sha512-8DS7rgIrAmghBFwoOTujcf6D9rXvH8xm8JQ1Ja01h9QX8EzXldiszufYa4IFfKdLUKTTrnSFXLDkUEOTrZQ8Qg==" data-cf-beacon='{"version":"2024.11.0","token":"4c6229722a6346bc8eb5cb0e5eae5d41","server_timing":{"name":{"cfCacheStatus":true,"cfEdge":true,"cfExtPri":true,"cfL4":true,"cfOrigin":true,"cfSpeedBrain":true},"location_startswith":null}}' crossorigin="anonymous"></script>
