@@ -163,12 +163,15 @@ button:hover {
     </button>
 </div>
 <script>
- generateIceberg() {
-    const topic = document.getElementById('topicInput').value;
+async function generateIceberg() {
+    const topic = document.getElementById('categoryInput').value;
     if (!topic) return;
 
     const loadingText = document.getElementById('loadingText');
-    loadingText.style.display = 'block';
+    if (loadingText) {
+        loadingText.style.display = 'block';
+    }
+    
     document.getElementById('icebergChart').innerHTML = '';
     document.getElementById('downloadAllBtn').style.display = 'none';
 
@@ -248,7 +251,9 @@ interface Response {
         document.getElementById('downloadAllBtn').style.display = 'block';
     } catch (error) {
         console.error('Error:', error);
-        loadingText.textContent = 'Error generating iceberg';
+        if (loadingText) {
+            loadingText.textContent = 'Error generating iceberg';
+        }
     }
 }
 
@@ -294,7 +299,9 @@ function showFact(fact, element) {
 function displayIceberg(levels) {
     const container = document.getElementById('icebergChart');
     const loadingText = document.getElementById('loadingText');
-    loadingText.style.display = 'none';
+    if (loadingText) {
+        loadingText.style.display = 'none';
+    }
 
     levels.forEach((level, index) => {
         const levelDiv = document.createElement('div');
