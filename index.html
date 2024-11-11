@@ -318,7 +318,6 @@ function displayIceberg(levels) {
         level.facts.forEach((fact, i) => {
             const li = document.createElement('li');
             li.textContent = fact.name;
-            li.factData = fact; // Store the fact data on the element
             li.onclick = () => showFact(fact, li);
             li.style.animationDelay = `${(index * 0.3) + (i * 0.1)}s`;
             entriesList.appendChild(li);
@@ -329,97 +328,8 @@ function displayIceberg(levels) {
     });
 }
 
-function showFact(entry, category, level, element) {
-    document.querySelectorAll('.panel-content.active').forEach(panel => {
-        if (panel !== element.nextElementSibling) {
-            panel.classList.remove('active');
-        }
-    });
-
-    if (!element.nextElementSibling || !element.nextElementSibling.classList.contains('panel-content')) {
-        const panel = document.createElement('div');
-        panel.className = 'panel-content';
-
-        const contentDiv = document.createElement('div');
-        contentDiv.innerHTML = marked.parse(generateTopicSpecificContent(entry, category, level));
-        panel.appendChild(contentDiv);
-
-        const downloadBtn = document.createElement('button');
-        downloadBtn.className = 'download-panel-btn';
-        downloadBtn.textContent = 'Download Research';
-        downloadBtn.onclick = (e) => {
-            e.stopPropagation();
-            downloadSingleEntryResearch(entry, category, level);
-        };
-        panel.appendChild(downloadBtn);
-
-        element.parentNode.insertBefore(panel, element.nextSibling);
-
-        void panel.offsetHeight;
-        panel.classList.add('active');
-    } else {
-        element.nextElementSibling.classList.toggle('active');
-    }
-}
-
-function generateIceberg() {
-    const category = document.getElementById('categoryInput').value.trim();
-    if (!category) return;
-
-    const topicData = generateTopicSpecificData(category);
-    const icebergData = Object.entries(topicData).map(([levelKey, entries]) => ({
-        level: parseInt(levelKey.replace('level', '')),
-        entries: entries
-    }));
-
-    displayIceberg(icebergData, category);
-}
-
-function displayIceberg(icebergData, category) {
-    const icebergChart = document.getElementById('icebergChart');
-    icebergChart.innerHTML = '';
-
-    icebergData.forEach(levelData => {
-        const levelDiv = document.createElement('div');
-        levelDiv.className = 'level';
-
-        const levelTitle = document.createElement('h2');
-        levelTitle.className = 'level-title';
-        levelTitle.textContent = `Level ${levelData.level} - ${getLevelTitle(levelData.level)}`;
-        levelDiv.appendChild(levelTitle);
-
-        const entriesList = document.createElement('ul');
-        entriesList.className = 'entries';
-
-        levelData.entries.forEach(entry => {
-            const entryItem = document.createElement('li');
-            entryItem.textContent = entry;
-            entryItem.onclick = () => showFact(entry, category, levelData.level, entryItem);
-            entriesList.appendChild(entryItem);
-        });
-
-        levelDiv.appendChild(entriesList);
-        icebergChart.appendChild(levelDiv);
-    });
-
-    document.getElementById('downloadAllBtn').style.display = 'block';
-}
-
-function getLevelTitle(level) {
-    const levelTitles = {
-        1: 'Basic Understanding',
-        2: 'Intermediate Understanding',
-        3: 'Advanced Understanding',
-        4: 'Expert Level',
-        5: 'Speculative/Theoretical Level',
-        6: 'Classified Level',
-        7: 'Ultimate Mysteries Level'
-    };
-    return levelTitles[level] || '';
-}
-
-function downloadSingleEntryResearch(entry, category, level) {
-    const content = generateTopicSpecificContent(entry, category, level);
+function downloadSingleEntry(fact) {
+    const content = generateEntryContent(fact);
     const plainTextContent = content.replace(/[#*]/g, '').replace(/\n{2,}/g, '\n');
 
     const blob = new Blob([plainTextContent], { type: 'text/plain;charset=utf-8' });
@@ -428,7 +338,7 @@ function downloadSingleEntryResearch(entry, category, level) {
     const a = document.createElement('a');
     a.style.display = 'none';
     a.href = url;
-    a.download = `${entry.replace(/[^a-z0-9]/gi, '_').toLowerCase()}_research.txt`;
+    a.download = `${fact.name.replace(/[^a-z0-9]/gi, '_').toLowerCase()}_research.txt`;
 
     document.body.appendChild(a);
     a.click();
@@ -453,7 +363,7 @@ function downloadAllResearch() {
         entries.forEach(entryItem => {
             const entry = entryItem.textContent;
             fullContent += `\n--- ${entry} ---\n`;
-            fullContent += generateTopicSpecificContent(entry, category, level);
+            fullContent += generateEntryContent(entries);
             fullContent += '\n\n';
         });
     });
