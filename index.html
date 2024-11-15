@@ -1,25 +1,49 @@
-<html><head><base href=""><meta charset="UTF-8"><title>Iceberg Maker</title><style>body{margin:0;padding:0;background-image:url('/iceberg.jpg');background-size:cover;background-position:center;font-family:Arial,sans-serif;color:#fff;text-align:center;min-height:100vh}.overlay{background:rgba(0,0,50,0.6);position:fixed;top:0;left:0;width:100%;height:100%;z-index:1}.container{position:relative;z-index:2;padding:50px 20px}h1{font-size:48px;margin-bottom:10px;text-shadow:2px 2px 4px rgba(0,0,0,0.5)}p{font-size:18px}.button-group{display:flex;gap:10px;justify-content:center;align-items:center;margin:20px 0}.button-group input[type="text"],.action-button{height:40px}.action-button{padding:0 20px;font-size:18px;border:none;border-radius:5px;background:rgba(255,255,255,0.5);color:black;cursor:pointer;transition:background 0.3s;font-weight:normal;line-height:40px}.action-button:hover{background:rgba(255,255,255,0.7)}.action-button.generating{background:linear-gradient(90deg,#ff0000,#ff9900,#33cc33,#00ccff,#9933ff);background-size:300% 300%;animation:rainbowShimmer 2s linear infinite;color:blue;font-weight:bold}.progress-bar{width:100%;background:rgba(255,255,255,0.2);border-radius:5px;overflow:hidden;height:10px;margin:10px 0;position:relative}.progress{width:0%;height:100%;background:linear-gradient(90deg,#ff0000,#ff9900,#33cc33,#00ccff,#9933ff);background-size:300% 300%;animation:rainbowShimmer 2s linear infinite;transition:width 0.3s}.iceberg-chart{margin:50px auto;width:90%;max-width:800px;text-align:left}.level{margin-bottom:20px;overflow:hidden;animation:slideOpen 0.8s ease-out forwards}.level-title{font-size:24px;margin-bottom:10px;text-decoration:underline;text-shadow:1px 1px 2px rgba(0,0,0,0.5)}.entries{list-style:none;padding:0}.entries li{background:rgba(255,255,255,0.1);padding:10px;margin-bottom:5px;border-radius:5px;transition:all 0.3s;cursor:pointer;display:block;opacity:0;transform:translateY(20px);animation:fadeIn 0.5s forwards}.entries li:hover{background:rgba(255,255,255,0.2);transform:scale(1.02)}.entries li:nth-child(1){animation-delay:0.1s}.entries li:nth-child(2){animation-delay:0.2s}.entries li:nth-child(3){animation-delay:0.3s}.panel-content{max-height:0;overflow:hidden;transition:max-height 0.5s ease-out,padding 0.5s ease-out;background:rgba(0,0,0,0.5);margin-top:10px;border-radius:5px;padding:0 15px;color:#fff}.panel-content.active{max-height:1000px;padding:15px}img.float-left{float:left;margin-right:20px}h3{margin-top:0}p{color:#fff}@keyframes rainbowShimmer{0%{background-position:0% 50%}100%{background-position:100% 50%}}@keyframes slideOpen{from{max-height:0;opacity:0;transform:translateX(-20px)}to{max-height:1000px;opacity:1;transform:translateX(0)}}@keyframes fadeIn{to{opacity:1;transform:translateY(0)}}.button-group input[type="text"]{height:40px}.action-button{height:40px}.progress-bar{margin-top:10px}</style><script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script><script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.6.0/jszip.min.js"></script></head><body><div class="overlay"></div><div class="container"><h1>Iceberg Maker</h1><p>Enter a category to generate an iceberg chart:</p><div class="button-group"><input type="text" id="categoryInput" placeholder="e.g., Space Exploration"><button id="generateBtn" class="action-button" onclick="generateIceberg()">Generate</button><button id="downloadBtn" class="action-button" onclick="downloadAllResearch()">Download All</button></div><div id="progressBarContainer" class="progress-bar"><div id="progressBar" class="progress"></div></div><div id="icebergChart" class="iceberg-chart"></div></div><script>
+<html><head><base href="">
+<meta charset="UTF-8">
+<title>Iceberg Maker</title>
+<style>
+/* Your existing CSS styles */
+body{margin:0;padding:0;background-image:url('/iceberg.jpg');background-size:cover;background-position:center;font-family:Arial,sans-serif;color:#fff;text-align:center;min-height:100vh}.overlay{background:rgba(0,0,50,0.6);position:fixed;top:0;left:0;width:100%;height:100%;z-index:1}.container{position:relative;z-index:2;padding:50px 20px}h1{font-size:48px;margin-bottom:10px;text-shadow:2px 2px 4px rgba(0,0,0,0.5)}p{font-size:18px}.button-group{display:flex;gap:10px;justify-content:center;align-items:center;margin:20px 0}.button-group input[type="text"],.action-button{height:40px}.action-button{padding:0 20px;font-size:18px;border:none;border-radius:5px;background:rgba(255,255,255,0.5);color:black;cursor:pointer;transition:background 0.3s;font-weight:normal;line-height:40px}.action-button:hover{background:rgba(255,255,255,0.7)}.action-button.generating{background:linear-gradient(90deg,#ff0000,#ff9900,#33cc33,#00ccff,#9933ff);background-size:300% 300%;animation:rainbowShimmer 2s linear infinite;color:blue;font-weight:bold}.progress-bar{width:100%;background:rgba(255,255,255,0.2);border-radius:5px;overflow:hidden;height:10px;margin:10px 0;position:relative}.progress{width:0%;height:100%;background:linear-gradient(90deg,#ff0000,#ff9900,#33cc33,#00ccff,#9933ff);background-size:300% 300%;animation:rainbowShimmer 2s linear infinite;transition:width 0.3s}.iceberg-chart{margin:50px auto;width:90%;max-width:800px;text-align:left}.level{margin-bottom:20px;overflow:hidden;animation:slideOpen 0.8s ease-out forwards}.level-title{font-size:24px;margin-bottom:10px;text-decoration:underline;text-shadow:1px 1px 2px rgba(0,0,0,0.5)}.entries{list-style:none;padding:0}.entries li{background:rgba(255,255,255,0.1);padding:10px;margin-bottom:5px;border-radius:5px;transition:all 0.3s;cursor:pointer;display:block;opacity:0;transform:translateY(20px);animation:fadeIn 0.5s forwards}.entries li:hover{background:rgba(255,255,255,0.2);transform:scale(1.02)}.entries li:nth-child(1){animation-delay:0.1s}.entries li:nth-child(2){animation-delay:0.2s}.entries li:nth-child(3){animation-delay:0.3s}.panel-content{max-height:0;overflow:hidden;transition:max-height 0.5s ease-out,padding 0.5s ease-out;background:rgba(0,0,0,0.5);margin-top:10px;border-radius:5px;padding:0 15px;color:#fff}.panel-content.active{max-height:1000px;padding:15px}img.float-left{float:left;margin-right:20px}h3{margin-top:0}p{color:#fff}@keyframes rainbowShimmer{0%{background-position:0% 50%}100%{background-position:100% 50%}}@keyframes slideOpen{from{max-height:0;opacity:0;transform:translateX(-20px)}to{max-height:1000px;opacity:1;transform:translateX(0)}}@keyframes fadeIn{to{opacity:1;transform:translateY(0)}}.button-group input[type="text"]{height:40px}.action-button{height:40px}.progress-bar{margin-top:10px}
+</style>
+<script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.6.0/jszip.min.js"></script>
+</head>
+<body>
+<div class="overlay"></div>
+<div class="container">
+  <h1>Iceberg Maker</h1>
+  <p>Enter a category to generate an iceberg chart:</p>
+  <div class="button-group">
+    <input type="text" id="categoryInput" placeholder="e.g., Space Exploration">
+    <button id="generateBtn" class="action-button" onclick="generateIceberg()">Generate</button>
+    <button id="downloadBtn" class="action-button" onclick="downloadAllResearch()">Download All</button>
+  </div>
+  <div id="progressBarContainer" class="progress-bar">
+    <div id="progressBar" class="progress"></div>
+  </div>
+  <div id="icebergChart" class="iceberg-chart"></div>
+</div>
+<script>
 let icebergData = [];
 
 async function generateIceberg() {
   const topic = document.getElementById('categoryInput').value;
   if (!topic) return;
-  
+
   const generateBtn = document.getElementById('generateBtn');
   generateBtn.classList.add('generating');
   generateBtn.textContent = 'Generating...';
   document.getElementById('icebergChart').innerHTML = '';
   document.getElementById('progressBar').style.width = '0%';
 
-  try {
-    const response = await fetch('/api/ai_completion', {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-        'Accept': 'application/json',
-      },
-      body: JSON.stringify({
-        prompt: `Generate a 7-level research iceberg for the topic: "${topic}". Each level should have EXACTLY 3 facts/items/examples, getting progressively more obscure and mysterious.
+  const response = await fetch('/api/ai_completion', {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+      'Accept': 'application/json',
+    },
+    body: JSON.stringify({
+      prompt: `Generate a 7-level research iceberg for the topic: "${topic}". Each level should have EXACTLY 3 facts/items/examples, getting progressively more obscure and mysterious.
 
 Requirements:
 
@@ -53,59 +77,52 @@ interface Response {
     }>
   }>
 }
-</TypeScript-interface>`,
-        data: topic
-      })
-    });
+<TypeScript-interface>`,
+      data: topic
+    })
+  });
 
-    const data = await response.json();
-    icebergData = data.levels;
+  const data = await response.json();
+  icebergData = data.levels;
 
-    // Pre-fetch all images immediately after generation
-    const imagePromises = [];
-    for (const level of icebergData) {
-      for (const fact of level.facts) {
-        const fetchImage = async () => {
-          try {
-            const response = await fetch('/api/generate_image', {
-              method: 'POST',
-              headers: {
-                'Content-Type': 'application/json',
-              },
-              body: JSON.stringify({
-                prompt: fact.imagePrompt,
-                width: 300,
-                height: 300,
-              }),
-            });
-            const contentType = response.headers.get('Content-Type');
-            const blob = await response.blob();
-            fact.imageBlob = blob;
-            fact.imageBlobType = contentType;
-            fact.imageURL = URL.createObjectURL(blob);
-          } catch (error) {
-            console.error('Error generating image:', error);
-          }
-        };
-        imagePromises.push(fetchImage());
-      }
+  // Pre-fetch all images immediately after generation
+  const imagePromises = [];
+  const totalImages = icebergData.reduce((sum, level) => sum + level.facts.length, 0);
+  let imagesFetched = 0;
+
+  for (const level of icebergData) {
+    for (const fact of level.facts) {
+      const fetchImage = async () => {
+        const response = await fetch('/api/generate_image', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+          },
+          body: JSON.stringify({
+            prompt: fact.imagePrompt,
+            width: 300,
+            height: 300,
+          }),
+        });
+        const jsonResponse = await response.json();
+        const imageUrl = jsonResponse.imageUrl;
+
+        fact.imageURL = imageUrl; // For display
+
+        imagesFetched++;
+        document.getElementById('progressBar').style.width = `${(imagesFetched / totalImages) * 100}%`;
+      };
+      imagePromises.push(fetchImage());
     }
-
-    // Wait for all images to be fetched and update progress bar
-    for (let i = 0; i < imagePromises.length; i++) {
-      await imagePromises[i];
-      document.getElementById('progressBar').style.width = `${((i + 1) / imagePromises.length) * 100}%`;
-    }
-
-    displayIceberg(icebergData);
-  } catch (error) {
-    console.error('Error:', error);
-    alert('Error generating iceberg');
-  } finally {
-    generateBtn.classList.remove('generating');
-    generateBtn.textContent = 'Generate';
-    document.getElementById('progressBar').style.width = '100%';
   }
+
+  await Promise.all(imagePromises);
+
+  displayIceberg(icebergData);
+
+  generateBtn.classList.remove('generating');
+  generateBtn.textContent = 'Generate';
+  document.getElementById('progressBar').style.width = '100%';
 }
 
 function generateEntryContent(fact) {
@@ -170,7 +187,6 @@ function displayIceberg(levels) {
 async function downloadAllResearch() {
   const category = document.getElementById('categoryInput').value.trim();
   if (!category || !icebergData || icebergData.length === 0) {
-    alert('Please generate an iceberg chart first!');
     return;
   }
 
@@ -179,52 +195,64 @@ async function downloadAllResearch() {
   downloadBtn.textContent = 'Downloading...';
   document.getElementById('progressBar').style.width = '0%';
 
+  let fullContent = `COMPLETE RESEARCH: ${category.toUpperCase()}\n\n`;
+  const zip = new JSZip();
+  const imgFolder = zip.folder('images');
+
+  let count = 0;
+  const totalFacts = icebergData.reduce((acc, level) => acc + level.facts.length, 0);
+
   try {
-    let fullContent = `COMPLETE RESEARCH: ${category.toUpperCase()}\n\n`;
-    const zip = new JSZip();
-    const imgFolder = zip.folder('images');
-
-    let count = 0;
-    const totalFacts = icebergData.reduce((acc, level) => acc + level.facts.length, 0);
-
-    icebergData.forEach(level => {
+    for (const level of icebergData) {
       fullContent += `\n=== Level ${level.depth} - ${level.title} ===\n\n`;
-      level.facts.forEach(fact => {
+      for (const fact of level.facts) {
         const content = generateEntryContent(fact)
           .replace(/<[^>]*>/g, '')
           .replace(/\n{2,}/g, '\n');
         fullContent += `--- ${fact.name} ---\n${content}\n\n`;
 
-        const blob = fact.imageBlob;
-        const imageBlobType = fact.imageBlobType;
-
-        // Determine the correct file extension based on the MIME type
-        const extension = imageBlobType.split('/')[1] || 'img';
-
-        const imageName = `${fact.name.replace(/[^a-z0-9]/gi, '_').toLowerCase()}.${extension}`;
-        imgFolder.file(imageName, blob, { binary: true });
+        // Safely download the exact same image URL that was generated and displayed
+        if (fact.imageURL) {
+          try {
+            const imageResponse = await fetch(fact.imageURL);
+            if (!imageResponse.ok) throw new Error('Failed to fetch image');
+            const blob = await imageResponse.blob();
+            // Use .webp extension since that's what the AI generates
+            const imageName = `${fact.name.replace(/[^a-z0-9]/gi, '_').toLowerCase()}.webp`;
+            imgFolder.file(imageName, blob, { binary: true });
+          } catch (imgError) {
+            console.error('Error downloading image:', imgError);
+            // Continue with the rest of the process even if one image fails
+          }
+        }
+        
         count++;
         document.getElementById('progressBar').style.width = `${(count / totalFacts) * 100}%`;
-      });
-    });
+      }
+    }
 
-    zip.file(`${category.replace(/[^a-z0-9]/gi, '_').toLowerCase()}_research.txt`, fullContent);
+    zip.file('research.txt', fullContent);
 
-    const content = await zip.generateAsync({type: 'blob'});
-    const url = URL.createObjectURL(content);
-    const element = document.createElement('a');
-    element.href = url;
-    element.download = `${category.replace(/[^a-z0-9]/gi, '_').toLowerCase()}_research.zip`;
-    await element.click();
-    URL.revokeObjectURL(url);
+    const zipBlob = await zip.generateAsync({ type: 'blob' });
+    const downloadUrl = URL.createObjectURL(zipBlob);
+    const downloadLink = document.createElement('a');
+    downloadLink.href = downloadUrl;
+    downloadLink.download = `${category.replace(/[^a-z0-9]/gi, '_').toLowerCase()}_research.zip`;
+    document.body.appendChild(downloadLink);
+    downloadLink.click();
+    document.body.removeChild(downloadLink);
+    URL.revokeObjectURL(downloadUrl);
+
   } catch (error) {
-    console.error('Error downloading:', error);
-    alert('Error downloading research');
+    console.error('Error generating zip:', error);
+    alert('Failed to generate download. Please try again.');
   } finally {
     downloadBtn.classList.remove('generating');
     downloadBtn.textContent = 'Download All';
     document.getElementById('progressBar').style.width = '100%';
   }
 }
-</script><script defer src="https://static.cloudflareinsights.com/beacon.min.js/v8c78df7c7c0f484497ecbca7046644da1771523124516" integrity="sha512-8DS7rgIrAmghBFwoOTujcf6D9rXvH8xm8JQ1Ja01h9QX8EzXldiszufYa4IFfKdLUKTTrnSFXLDkUEOTrZQ8Qg==" data-cf-beacon='{"version":"2024.11.0","token":"4c6229722a6346bc8eb5cb0e5eae5d41","server_timing":{"name":{"cfCacheStatus":true,"cfEdge":true,"cfExtPri":true,"cfL4":true,"cfOrigin":true,"cfSpeedBrain":true},"location_startswith":null}}' crossorigin="anonymous"></script>
-</body></html>
+</script>
+<script defer src="https://static.cloudflareinsights.com/beacon.min.js/v8c78df7c7c0f484497ecbca7046644da1771523124516" integrity="sha512-8DS7rgIrAmghBFwoOTujcf6D9rXvH8xm8JQ1Ja01h9QX8EzXldiszufYa4IFfKdLUKTTrnSFXLDkUEOTrZQ8Qg==" data-cf-beacon='{"version":"2024.11.0","token":"4c6229722a6346bc8eb5cb0e5eae5d41","server_timing":{"name":{"cfCacheStatus":true,"cfEdge":true,"cfExtPri":true,"cfL4":true,"cfOrigin":true,"cfSpeedBrain":true},"location_startswith":null}}' crossorigin="anonymous"></script>
+</body>
+</html>
