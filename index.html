@@ -217,8 +217,13 @@ async function downloadAllResearch() {
             const imageResponse = await fetch(fact.imageURL);
             if (!imageResponse.ok) throw new Error('Failed to fetch image');
             const blob = await imageResponse.blob();
-            // Use .webp extension since that's what the AI generates
-            const imageName = `${fact.name.replace(/[^a-z0-9]/gi, '_').toLowerCase()}.webp`;
+            // Create a safe filename by removing invalid characters and spaces
+            const safeFactName = fact.name
+              .toLowerCase()
+              .replace(/[^a-z0-9]/g, '_')
+              .replace(/_+/g, '_')
+              .substring(0, 50); // Limit length
+            const imageName = `${safeFactName}.webp`;
             imgFolder.file(imageName, blob, { binary: true });
           } catch (imgError) {
             console.error('Error downloading image:', imgError);
@@ -237,7 +242,15 @@ async function downloadAllResearch() {
     const downloadUrl = URL.createObjectURL(zipBlob);
     const downloadLink = document.createElement('a');
     downloadLink.href = downloadUrl;
-    downloadLink.download = `${category.replace(/[^a-z0-9]/gi, '_').toLowerCase()}_research.zip`;
+    
+    // Create safe filename for the zip
+    const safeCategory = category
+      .toLowerCase()
+      .replace(/[^a-z0-9]/g, '_')
+      .replace(/_+/g, '_')
+      .substring(0, 50);
+    downloadLink.download = `${safeCategory}_research.zip`;
+    
     document.body.appendChild(downloadLink);
     downloadLink.click();
     document.body.removeChild(downloadLink);
