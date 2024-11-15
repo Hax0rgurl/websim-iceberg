@@ -202,42 +202,52 @@ async function downloadAllResearch() {
   let count = 0;
   const totalFacts = icebergData.reduce((acc, level) => acc + level.facts.length, 0);
 
-  for (const level of icebergData) {
-    fullContent += `\n=== Level ${level.depth} - ${level.title} ===\n\n`;
-    for (const fact of level.facts) {
-      const content = generateEntryContent(fact)
-        .replace(/<[^>]*>/g, '')
-        .replace(/\n{2,}/g, '\n');
-      fullContent += `--- ${fact.name} ---\n${content}\n\n`;
+  try {
+    for (const level of icebergData) {
+      fullContent += `\n=== Level ${level.depth} - ${level.title} ===\n\n`;
+      for (const fact of level.facts) {
+        const content = generateEntryContent(fact)
+          .replace(/<[^>]*>/g, '')
+          .replace(/\n{2,}/g, '\n');
+        fullContent += `--- ${fact.name} ---\n${content}\n\n`;
 
-      // Use the exact same imageURL that was generated and displayed
-      const imageResponse = await fetch(fact.imageURL);
-      const blob = await imageResponse.blob();
-      
-      // Use .webp extension since that's what the AI generates
-      const imageName = `${fact.name.replace(/[^a-z0-9]/gi, '_').toLowerCase()}.webp`;
-      imgFolder.file(imageName, blob, { binary: true });
-      
-      count++;
-      document.getElementById('progressBar').style.width = `${(count / totalFacts) * 100}%`;
+        if (fact.imageURL) {
+          try {
+            const imageResponse = await fetch(fact.imageURL);
+            if (imageResponse.ok) {
+              const blob = await imageResponse.blob();
+              const imageName = `${fact.name.replace(/[^a-z0-9]/gi, '_').toLowerCase()}.webp`;
+              imgFolder.file(imageName, blob, { binary: true });
+            }
+          } catch (err) {
+            console.error('Error downloading image:', err);
+          }
+        }
+        
+        count++;
+        document.getElementById('progressBar').style.width = `${(count / totalFacts) * 100}%`;
+      }
     }
+
+    zip.file(`${category.replace(/[^a-z0-9]/gi, '_').toLowerCase()}_research.txt`, fullContent);
+
+    const content = await zip.generateAsync({ type: 'blob' });
+    const url = URL.createObjectURL(content);
+    const element = document.createElement('a');
+    element.href = url;
+    element.download = `${category.replace(/[^a-z0-9]/gi, '_').toLowerCase()}_research.zip`;
+    document.body.appendChild(element);
+    element.click();
+    document.body.removeChild(element);
+    URL.revokeObjectURL(url);
+
+  } catch (err) {
+    console.error('Error generating zip:', err);
+  } finally {
+    downloadBtn.classList.remove('generating');
+    downloadBtn.textContent = 'Download All';
+    document.getElementById('progressBar').style.width = '100%';
   }
-
-  zip.file(`${category.replace(/[^a-z0-9]/gi, '_').toLowerCase()}_research.txt`, fullContent);
-
-  const content = await zip.generateAsync({ type: 'blob' });
-  const url = URL.createObjectURL(content);
-  const element = document.createElement('a');
-  element.href = url;
-  element.download = `${category.replace(/[^a-z0-9]/gi, '_').toLowerCase()}_research.zip`;
-  document.body.appendChild(element);
-  element.click();
-  document.body.removeChild(element);
-  URL.revokeObjectURL(url);
-
-  downloadBtn.classList.remove('generating');
-  downloadBtn.textContent = 'Download All';
-  document.getElementById('progressBar').style.width = '100%';
 }
 </script>
 <script defer src="https://static.cloudflareinsights.com/beacon.min.js/v8c78df7c7c0f484497ecbca7046644da1771523124516" integrity="sha512-8DS7rgIrAmghBFwoOTujcf6D9rXvH8xm8JQ1Ja01h9QX8EzXldiszufYa4IFfKdLUKTTrnSFXLDkUEOTrZQ8Qg==" data-cf-beacon='{"version":"2024.11.0","token":"4c6229722a6346bc8eb5cb0e5eae5d41","server_timing":{"name":{"cfCacheStatus":true,"cfEdge":true,"cfExtPri":true,"cfL4":true,"cfOrigin":true,"cfSpeedBrain":true},"location_startswith":null}}' crossorigin="anonymous"></script>
