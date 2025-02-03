@@ -1,4 +1,4 @@
-/* Base styles */
+/* Base styling */
 body {
   margin: 0;
   padding: 0;
@@ -10,8 +10,9 @@ body {
   text-align: center;
   min-height: 100vh;
 }
+
 .overlay {
-  background: rgba(0,0,50,0.6);
+  background: rgba(0, 0, 50, 0.6);
   position: fixed;
   top: 0;
   left: 0;
@@ -19,19 +20,24 @@ body {
   height: 100%;
   z-index: 1;
 }
+
 .container {
   position: relative;
   z-index: 2;
   padding: 50px 20px;
 }
+
 h1 {
   font-size: 48px;
   margin-bottom: 10px;
-  text-shadow: 2px 2px 4px rgba(0,0,0,0.5);
+  text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.5);
 }
+
 p {
   font-size: 18px;
 }
+
+/* Button group and inputs */
 .button-group {
   display: flex;
   gap: 10px;
@@ -39,26 +45,30 @@ p {
   align-items: center;
   margin: 20px 0;
 }
+
 .button-group input[type="text"],
 .action-button {
   height: 40px;
-  font-size: 18px;
-  box-sizing: border-box;
 }
+
 .action-button {
   padding: 0 20px;
+  font-size: 18px;
   border: none;
   border-radius: 5px;
-  background: rgba(255,255,255,0.5);
+  background: rgba(255, 255, 255, 0.5);
   color: black;
   cursor: pointer;
   transition: background 0.3s;
   font-weight: normal;
   line-height: 40px;
 }
+
 .action-button:hover {
-  background: rgba(255,255,255,0.7);
+  background: rgba(255, 255, 255, 0.7);
 }
+
+/* Shimmery generating state */
 .action-button.generating {
   background: linear-gradient(90deg, #ff0000, #ff9900, #33cc33, #00ccff, #9933ff);
   background-size: 300% 300%;
@@ -66,19 +76,23 @@ p {
   color: blue;
   font-weight: bold;
 }
-/* Thinner download button */
-.thin-button {
-  padding: 0 15px;
+
+/* Make download button slightly thinner */
+.download-button {
+  padding: 0 10px;
 }
+
+/* Progress bar styling */
 .progress-bar {
   width: 100%;
-  background: rgba(255,255,255,0.2);
+  background: rgba(255, 255, 255, 0.2);
   border-radius: 5px;
   overflow: hidden;
   height: 10px;
   margin: 10px 0;
   position: relative;
 }
+
 .progress {
   width: 0%;
   height: 100%;
@@ -87,29 +101,34 @@ p {
   animation: rainbowShimmer 2s linear infinite;
   transition: width 0.3s;
 }
+
 .iceberg-chart {
   margin: 50px auto;
   width: 90%;
   max-width: 800px;
   text-align: left;
 }
+
 .level {
   margin-bottom: 20px;
   overflow: hidden;
   animation: slideOpen 0.8s ease-out forwards;
 }
+
 .level-title {
   font-size: 24px;
   margin-bottom: 10px;
   text-decoration: underline;
-  text-shadow: 1px 1px 2px rgba(0,0,0,0.5);
+  text-shadow: 1px 1px 2px rgba(0, 0, 0, 0.5);
 }
+
 .entries {
   list-style: none;
   padding: 0;
 }
+
 .entries li {
-  background: rgba(255,255,255,0.1);
+  background: rgba(255, 255, 255, 0.1);
   padding: 10px;
   margin-bottom: 5px;
   border-radius: 5px;
@@ -120,78 +139,111 @@ p {
   transform: translateY(20px);
   animation: fadeIn 0.5s forwards;
 }
+
 .entries li:hover {
-  background: rgba(255,255,255,0.2);
+  background: rgba(255, 255, 255, 0.2);
   transform: scale(1.02);
 }
+
 .entries li:nth-child(1) {
   animation-delay: 0.1s;
 }
+
 .entries li:nth-child(2) {
   animation-delay: 0.2s;
 }
+
 .entries li:nth-child(3) {
   animation-delay: 0.3s;
 }
+
 .panel-content {
   max-height: 0;
   overflow: hidden;
   transition: max-height 0.5s ease-out, padding 0.5s ease-out;
-  background: rgba(0,0,0,0.5);
+  background: rgba(0, 0, 0, 0.5);
   margin-top: 10px;
   border-radius: 5px;
   padding: 0 15px;
   color: #fff;
 }
+
 .panel-content.active {
   max-height: 1000px;
   padding: 15px;
 }
+
 img.float-left {
   float: left;
   margin-right: 20px;
-  width: 300px;
-  height: 300px;
-  object-fit: cover;
 }
+
 h3 {
   margin-top: 0;
 }
+
+/* Keyframe animations */
 @keyframes rainbowShimmer {
-  0% { background-position: 0% 50%; }
-  100% { background-position: 100% 50%; }
-}
-@keyframes slideOpen {
-  from { max-height: 0; opacity: 0; transform: translateX(-20px); }
-  to { max-height: 1000px; opacity: 1; transform: translateX(0); }
-}
-@keyframes fadeIn {
-  to { opacity: 1; transform: translateY(0); }
-}
-/* Responsive styles */
-@media (max-width: 768px) {
-  .container {
-    padding: 30px 10px;
+  0% {
+    background-position: 0% 50%;
   }
+  100% {
+    background-position: 100% 50%;
+  }
+}
+
+@keyframes slideOpen {
+  from {
+    max-height: 0;
+    opacity: 0;
+    transform: translateX(-20px);
+  }
+  to {
+    max-height: 1000px;
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+@keyframes fadeIn {
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* Responsive design */
+@media (max-width: 600px) {
+  .container {
+    padding: 20px 10px;
+  }
+
   h1 {
     font-size: 36px;
   }
+
+  p {
+    font-size: 16px;
+  }
+
   .button-group {
     flex-direction: column;
-    gap: 15px;
   }
+
   .button-group input[type="text"],
   .action-button {
     width: 100%;
+    box-sizing: border-box;
   }
+
   .iceberg-chart {
-    width: 100%;
+    width: 95%;
+    margin: 30px auto;
   }
+
   img.float-left {
-    width: 100%;
-    height: auto;
-    margin: 0 0 15px 0;
     float: none;
     display: block;
+    margin: 0 auto 10px;
   }
 }

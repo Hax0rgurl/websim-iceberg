@@ -30,11 +30,8 @@ document.addEventListener('DOMContentLoaded', () => {
   async function fetchIcebergData(topic) {
     const response = await fetch('/api/ai_completion', {
       method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-        'Accept': 'application/json',
-      },
-      body: JSON.stringify({ prompt: generateIcebergPrompt(topic), data: topic }),
+      headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
+      body: JSON.stringify({ prompt: generateIcebergPrompt(topic), data: topic })
     });
     const data = await response.json();
     return data.levels;
@@ -63,7 +60,7 @@ Guidelines:
 
 <TypeScript-interface>
 interface Response {
-  levels: Array<{depth: number; title: string; facts: Array<{name: string; description: string; significance: string; controversy?: string; imagePrompt: string;}>}>
+  levels: Array<{depth: number; title: string; facts: Array<{name: string; description: string; significance: string; controversy?: string; imagePrompt: string;}>,}>
 }
 <TypeScript-interface>
 
@@ -98,7 +95,7 @@ interface Response {
       const response = await fetch('/api/v1/image_generation', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
-        body: JSON.stringify({ prompt: fact.imagePrompt }),
+        body: JSON.stringify({ prompt: fact.imagePrompt })
       });
       const data = await response.json();
       fact.imageURL = data.imageURL;
@@ -145,11 +142,11 @@ interface Response {
 
   function generateEntryContent(fact) {
     return `<img src="${fact.imageURL}" alt="${fact.imagePrompt}" width="300" height="300" class="float-left"/>
-<h3>${fact.name}</h3>
-<p><strong>Description</strong>: ${fact.description}</p>
-<p><strong>Significance</strong>: ${fact.significance}</p>
-${fact.controversy ? `<p><strong>Controversy</strong>: ${fact.controversy}</p>` : ''}
-<div style="clear: both;"></div>`;
+      <h3>${fact.name}</h3>
+      <p><strong>Description</strong>: ${fact.description}</p>
+      <p><strong>Significance</strong>: ${fact.significance}</p>
+      ${fact.controversy ? `<p><strong>Controversy</strong>: ${fact.controversy}</p>` : ''}
+      <div style="clear: both;"></div>`;
   }
 
   async function downloadAllResearch() {

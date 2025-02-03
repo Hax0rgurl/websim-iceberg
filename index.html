@@ -1,9 +1,10 @@
 <html>
   <head>
-    <meta charset="UTF-8">
     <base href=".">
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Iceberg Maker</title>
-    <link rel="stylesheet" href="css/styles.css">
+    <link rel="stylesheet" href="styles.css" />
     <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.6.0/jszip.min.js"></script>
   </head>
@@ -13,16 +14,16 @@
       <h1>Iceberg Maker</h1>
       <p>Enter a category to generate an iceberg chart:</p>
       <div class="button-group">
-        <input type="text" id="categoryInput" placeholder="e.g., Space Exploration">
+        <input type="text" id="categoryInput" placeholder="e.g., Space Exploration" />
         <button id="generateBtn" class="action-button">Generate</button>
-        <button id="downloadBtn" class="action-button thin-button">Download All</button>
+        <button id="downloadBtn" class="action-button download-button">Download All</button>
       </div>
       <div id="progressBarContainer" class="progress-bar">
         <div id="progressBar" class="progress"></div>
       </div>
       <div id="icebergChart" class="iceberg-chart"></div>
     </div>
-    <script src="js/main.js"></script>
+    <script src="script.js"></script>
   <script defer src="https://static.cloudflareinsights.com/beacon.min.js/v8c78df7c7c0f484497ecbca7046644da1771523124516" integrity="sha512-8DS7rgIrAmghBFwoOTujcf6D9rXvH8xm8JQ1Ja01h9QX8EzXldiszufYa4IFfKdLUKTTrnSFXLDkUEOTrZQ8Qg==" data-cf-beacon='{"version":"2024.11.0","token":"4c6229722a6346bc8eb5cb0e5eae5d41","server_timing":{"name":{"cfCacheStatus":true,"cfEdge":true,"cfExtPri":true,"cfL4":true,"cfOrigin":true,"cfSpeedBrain":true},"location_startswith":null}}' crossorigin="anonymous"></script>
 </body>
 </html>
