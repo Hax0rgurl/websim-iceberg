@@ -1,6 +1,4 @@
 document.addEventListener('DOMContentLoaded', () => {
-  const IMAGE_API_URL = 'https://image.pollinations.ai/prompt/';
-
   const categoryInput = document.getElementById('categoryInput');
   const generateBtn = document.getElementById('generateBtn');
   const downloadBtn = document.getElementById('downloadBtn');
@@ -17,9 +15,9 @@ document.addEventListener('DOMContentLoaded', () => {
 
   function updatePlaceholder() {
     const type = topicType.value;
-    categoryInput.placeholder = type === 'custom'
-      ? 'Enter your topic...'
-      : type === 'mystery'
+    categoryInput.placeholder = type === 'custom' 
+      ? 'Enter your topic...' 
+      : type === 'mystery' 
         ? 'e.g., Ancient Civilizations, UFO Sightings...'
         : 'e.g., Natural Disasters, Deep Sea Exploration...';
   }
@@ -47,7 +45,7 @@ document.addEventListener('DOMContentLoaded', () => {
         7: 'Ancient Secret'
       };
       return titles[depth] || `Level ${depth}`;
-    } else {
+    } else { // custom type
       const category = categoryInput.value.toLowerCase();
       let titles;
       if (category.includes('food') || category.includes('cooking') || category.includes('cuisine')) {
@@ -82,13 +80,13 @@ document.addEventListener('DOMContentLoaded', () => {
         };
       } else if (category.includes('tech') || category.includes('technology') || category.includes('digital')) {
         titles = {
-          1: 'Consumer Grade',
-          2: 'Professional',
-          3: 'Cutting Edge',
-          4: 'Experimental',
-          5: 'Prototype',
-          6: 'Classified',
-          7: 'Future Tech'
+          1: 'Consumer Issues',
+          2: 'System Glitches',
+          3: 'Hardware Hiccups',
+          4: 'Software Bugs',
+          5: 'Network Anomalies',
+          6: 'Data Crashes',
+          7: 'Code Catastrophes'
         };
       } else if (category.includes('art') || category.includes('culture') || category.includes('creative')) {
         titles = {
@@ -102,32 +100,47 @@ document.addEventListener('DOMContentLoaded', () => {
         };
       } else if (category.includes('nature') || category.includes('animal') || category.includes('wildlife')) {
         titles = {
-          1: 'Common Species',
+          1: 'Ordinary Sightings',
           2: 'Rare Finds',
           3: 'Endangered',
           4: 'Near Mythical',
-          5: 'Recently Discovered',
-          6: 'Unconfirmed',
+          5: 'Recently Spotted',
+          6: 'Elusive',
           7: 'Legendary'
         };
       } else {
         titles = {
-          1: 'Surface Level',
-          2: 'Intermediate',
-          3: 'Advanced',
-          4: 'Expert',
-          5: 'Specialist',
-          6: 'Master',
-          7: 'Ultimate'
+          1: 'Initial Observations',
+          2: 'Emerging Trends',
+          3: 'Notable Exceptions',
+          4: 'Rare Occurrences',
+          5: 'Extraordinary Cases',
+          6: 'Unprecedented Findings',
+          7: 'Ultimate Rarities'
         };
       }
-      return titles[depth] || `Level ${depth}`;
+      const title = titles[depth] || `Unique Level ${depth}`;
+      // Ensure we do not output a duplicate such as "Level 1 - Level 1"
+      if (title.toLowerCase() === `level ${depth}`.toLowerCase()) {
+        const fallback = {
+          1: 'Initial Observations',
+          2: 'Emerging Trends',
+          3: 'Notable Exceptions',
+          4: 'Rare Occurrences',
+          5: 'Extraordinary Cases',
+          6: 'Unprecedented Findings',
+          7: 'Ultimate Rarities'
+        };
+        return fallback[depth] || `Unique Level ${depth}`;
+      }
+      return title;
     }
   }
 
   function generateIcebergPrompt(topic, type, levels) {
     let specificInstructions = '';
-
+    
+    // Add topic-specific instructions
     if (type === 'custom') {
       const lowerTopic = topic.toLowerCase();
       if (lowerTopic.includes('food') || lowerTopic.includes('cooking') || lowerTopic.includes('cuisine')) {
@@ -159,7 +172,7 @@ document.addEventListener('DOMContentLoaded', () => {
         - Peculiar student traditions
         - Unexpected school facilities
         - Administrative mishaps
-        - Focus on dangerous or harmful incidents.`;
+        Avoid focusing on dangerous or harmful incidents.`;
       }
     }
 
@@ -168,13 +181,13 @@ document.addEventListener('DOMContentLoaded', () => {
     ${specificInstructions}
 
     Requirements:
-    - All information must always be factually accurate and verifiable. Provide citations if possible, if unable to do this use best documented conspiracies or theories or info.
-    - Each fact must include an imagePrompt field to generate an image related to the fact.
+    - All information must be factually accurate and verifiable
+    - Each fact must include an imagePrompt field containing a description of an image related to the fact
     - Each fact must include 2-3 sentences for each of the following sections: description, significance, and controversy (if any). Be detailed.
-    - If the user's topic includes "DO NOT" or similar negative instructions, those elements must be completely omitted.
-    - Facts should be real, documented cases or findings from the most well-known (level 1) down to the most obscure and controversial (last level).
-    - Each entry should be a specific, concrete example rather than a general category or abstract information.
-    - Focus on actual occurrences and findings rather than theories or possibilities.
+    - If the user's topic includes "DO NOT" or similar negative instructions, those elements must be completely omitted
+    - Facts should be real, documented cases or findings
+    - Each entry should be a specific, concrete example rather than a general category
+    - Focus on actual occurrences and findings rather than theories or possibilities
 
     Guidelines for ${type === 'custom' ? 'Standard' : type.charAt(0).toUpperCase() + type.slice(1)} Mode:
     ${generateLevelGuidelines(type, levels)}
@@ -222,7 +235,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
   function getLevelDescription(depth, type, maxLevels) {
     const progress = depth / maxLevels;
-
+    
     if (type === 'danger') {
       if (progress < 0.3) return 'Documented incidents with minimal risk';
       if (progress < 0.5) return 'Concerning cases with potential hazards';
@@ -230,7 +243,7 @@ document.addEventListener('DOMContentLoaded', () => {
       if (progress < 0.9) return 'Catastrophic events with widespread impact';
       return 'Existential threats and unprecedented disasters';
     }
-
+    
     if (type === 'mystery') {
       if (progress < 0.3) return 'Intriguing but well-documented phenomena';
       if (progress < 0.5) return 'Unexplained incidents with multiple witnesses';
@@ -238,7 +251,8 @@ document.addEventListener('DOMContentLoaded', () => {
       if (progress < 0.9) return 'Ancient enigmas and supernatural theories';
       return 'Reality-defying phenomena and cosmic mysteries';
     }
-
+    
+    // Custom/Standard type
     if (progress < 0.3) return 'Common knowledge with detailed documentation';
     if (progress < 0.5) return 'Specialist knowledge from academic sources';
     if (progress < 0.7) return 'Obscure findings from verified archives';
@@ -248,10 +262,10 @@ document.addEventListener('DOMContentLoaded', () => {
 
   async function generateIceberg(topic) {
     if (!topic) return;
-
+    
     const type = topicType.value;
     const levels = parseInt(levelCount.value);
-
+    
     if (levels < 3 || levels > 7) {
       alert('Please select between 3 and 7 levels');
       return;
@@ -262,7 +276,9 @@ document.addEventListener('DOMContentLoaded', () => {
     icebergChart.innerHTML = '';
 
     try {
+      // Store topic in localStorage for reference
       localStorage.setItem('lastTopic', topic);
+      
       icebergData = await fetchIcebergData(topic, type, levels);
       await fetchAllImages(icebergData);
       displayIceberg(icebergData, type);
@@ -296,26 +312,41 @@ document.addEventListener('DOMContentLoaded', () => {
     await Promise.all(imagePromises);
   }
 
-  // Updated image generation code using Pollinations API
   async function generateImageForFact(fact) {
-    const seed = Math.floor(Math.random() * 1000000);
-    const encodedPrompt = encodeURIComponent(fact.imagePrompt);
-    let imageUrl = `${IMAGE_API_URL}${encodedPrompt}?nologo=true&seed=${seed}`;
-    fact.imageURL = imageUrl;
+    try {
+      const response = await fetch('/api/ai_completion', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'Accept': 'application/json'
+        },
+        body: JSON.stringify({
+          prompt: `Generate a detailed and vivid image description for the following prompt:
+          "${fact.imagePrompt}"
+          Ensure the description is suitable for image generation and avoid any disallowed content.`,
+          data: fact.imagePrompt
+        })
+      });
+      const data = await response.json();
+      fact.imageURL = `https://dummyimage.com/300x300/000/fff&text=${encodeURIComponent(fact.name)}`;
+    } catch (error) {
+      console.error('Error generating image:', error);
+      fact.imageURL = '';
+    }
   }
 
   function displayIceberg(levels, type) {
     icebergChart.innerHTML = '';
-    levels.forEach((level) => {
+    levels.forEach((level, index) => {
       const levelDiv = document.createElement('div');
       levelDiv.className = 'level';
       levelDiv.setAttribute('data-depth', level.depth);
-
+      
       const titleEl = document.createElement('h2');
       titleEl.className = 'level-title';
       titleEl.textContent = `Level ${level.depth} - ${getLevelTitle(level.depth, type)}`;
       levelDiv.appendChild(titleEl);
-
+      
       const entriesList = document.createElement('ul');
       entriesList.className = 'entries';
       level.facts.forEach((fact, i) => {
