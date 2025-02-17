@@ -1,4 +1,6 @@
 document.addEventListener('DOMContentLoaded', () => {
+  const IMAGE_API_URL = 'https://image.pollinations.ai/prompt/';
+
   const categoryInput = document.getElementById('categoryInput');
   const generateBtn = document.getElementById('generateBtn');
   const downloadBtn = document.getElementById('downloadBtn');
@@ -15,9 +17,9 @@ document.addEventListener('DOMContentLoaded', () => {
 
   function updatePlaceholder() {
     const type = topicType.value;
-    categoryInput.placeholder = type === 'custom' 
-      ? 'Enter your topic...' 
-      : type === 'mystery' 
+    categoryInput.placeholder = type === 'custom'
+      ? 'Enter your topic...'
+      : type === 'mystery'
         ? 'e.g., Ancient Civilizations, UFO Sightings...'
         : 'e.g., Natural Disasters, Deep Sea Exploration...';
   }
@@ -26,7 +28,7 @@ document.addEventListener('DOMContentLoaded', () => {
     if (type === 'danger') {
       const titles = {
         1: 'Safe',
-        2: 'Caution', 
+        2: 'Caution',
         3: 'Warning',
         4: 'Danger',
         5: 'Extreme Danger',
@@ -45,13 +47,9 @@ document.addEventListener('DOMContentLoaded', () => {
         7: 'Ancient Secret'
       };
       return titles[depth] || `Level ${depth}`;
-    } else { // custom type
-      // Get contextual titles based on progress through levels
-      const progress = depth / 7; // Using max of 7 levels
+    } else {
       const category = categoryInput.value.toLowerCase();
-      
       let titles;
-      
       if (category.includes('food') || category.includes('cooking') || category.includes('cuisine')) {
         titles = {
           1: 'Mostly Found',
@@ -113,7 +111,6 @@ document.addEventListener('DOMContentLoaded', () => {
           7: 'Legendary'
         };
       } else {
-        // Default/generic progression
         titles = {
           1: 'Surface Level',
           2: 'Intermediate',
@@ -124,15 +121,13 @@ document.addEventListener('DOMContentLoaded', () => {
           7: 'Ultimate'
         };
       }
-      
       return titles[depth] || `Level ${depth}`;
     }
   }
 
   function generateIcebergPrompt(topic, type, levels) {
     let specificInstructions = '';
-    
-    // Add topic-specific instructions
+
     if (type === 'custom') {
       const lowerTopic = topic.toLowerCase();
       if (lowerTopic.includes('food') || lowerTopic.includes('cooking') || lowerTopic.includes('cuisine')) {
@@ -164,7 +159,7 @@ document.addEventListener('DOMContentLoaded', () => {
         - Peculiar student traditions
         - Unexpected school facilities
         - Administrative mishaps
-        Avoid focusing on dangerous or harmful incidents.`;
+        - Focus on dangerous or harmful incidents.`;
       }
     }
 
@@ -173,13 +168,13 @@ document.addEventListener('DOMContentLoaded', () => {
     ${specificInstructions}
 
     Requirements:
-    - All information must be factually accurate and verifiable
-    - Each fact must include an imagePrompt field containing a description of an image related to the fact
+    - All information must always be factually accurate and verifiable. Provide citations if possible, if unable to do this use best documented conspiracies or theories or info.
+    - Each fact must include an imagePrompt field to generate an image related to the fact.
     - Each fact must include 2-3 sentences for each of the following sections: description, significance, and controversy (if any). Be detailed.
-    - If the user's topic includes "DO NOT" or similar negative instructions, those elements must be completely omitted
-    - Facts should be real, documented cases or findings
-    - Each entry should be a specific, concrete example rather than a general category
-    - Focus on actual occurrences and findings rather than theories or possibilities
+    - If the user's topic includes "DO NOT" or similar negative instructions, those elements must be completely omitted.
+    - Facts should be real, documented cases or findings from the most well-known (level 1) down to the most obscure and controversial (last level).
+    - Each entry should be a specific, concrete example rather than a general category or abstract information.
+    - Focus on actual occurrences and findings rather than theories or possibilities.
 
     Guidelines for ${type === 'custom' ? 'Standard' : type.charAt(0).toUpperCase() + type.slice(1)} Mode:
     ${generateLevelGuidelines(type, levels)}
@@ -227,7 +222,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
   function getLevelDescription(depth, type, maxLevels) {
     const progress = depth / maxLevels;
-    
+
     if (type === 'danger') {
       if (progress < 0.3) return 'Documented incidents with minimal risk';
       if (progress < 0.5) return 'Concerning cases with potential hazards';
@@ -235,7 +230,7 @@ document.addEventListener('DOMContentLoaded', () => {
       if (progress < 0.9) return 'Catastrophic events with widespread impact';
       return 'Existential threats and unprecedented disasters';
     }
-    
+
     if (type === 'mystery') {
       if (progress < 0.3) return 'Intriguing but well-documented phenomena';
       if (progress < 0.5) return 'Unexplained incidents with multiple witnesses';
@@ -243,8 +238,7 @@ document.addEventListener('DOMContentLoaded', () => {
       if (progress < 0.9) return 'Ancient enigmas and supernatural theories';
       return 'Reality-defying phenomena and cosmic mysteries';
     }
-    
-    // Custom/Standard type
+
     if (progress < 0.3) return 'Common knowledge with detailed documentation';
     if (progress < 0.5) return 'Specialist knowledge from academic sources';
     if (progress < 0.7) return 'Obscure findings from verified archives';
@@ -254,10 +248,10 @@ document.addEventListener('DOMContentLoaded', () => {
 
   async function generateIceberg(topic) {
     if (!topic) return;
-    
+
     const type = topicType.value;
     const levels = parseInt(levelCount.value);
-    
+
     if (levels < 3 || levels > 7) {
       alert('Please select between 3 and 7 levels');
       return;
@@ -268,9 +262,7 @@ document.addEventListener('DOMContentLoaded', () => {
     icebergChart.innerHTML = '';
 
     try {
-      // Store topic in localStorage for reference
       localStorage.setItem('lastTopic', topic);
-      
       icebergData = await fetchIcebergData(topic, type, levels);
       await fetchAllImages(icebergData);
       displayIceberg(icebergData, type);
@@ -304,43 +296,26 @@ document.addEventListener('DOMContentLoaded', () => {
     await Promise.all(imagePromises);
   }
 
+  // Updated image generation code using Pollinations API
   async function generateImageForFact(fact) {
-    try {
-      const response = await fetch('/api/ai_completion', {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          'Accept': 'application/json'
-        },
-        body: JSON.stringify({
-          prompt: `Generate a detailed and vivid image description for the following prompt:
-          "${fact.imagePrompt}"
-          Ensure the description is suitable for image generation and avoid any disallowed content.`,
-          data: fact.imagePrompt
-        })
-      });
-      const data = await response.json();
-      fact.imageURL = `https://dummyimage.com/300x300/000/fff&text=${encodeURIComponent(fact.name)}`;
-    } catch (error) {
-      console.error('Error generating image:', error);
-      fact.imageURL = '';
-    }
+    const seed = Math.floor(Math.random() * 1000000);
+    const encodedPrompt = encodeURIComponent(fact.imagePrompt);
+    let imageUrl = `${IMAGE_API_URL}${encodedPrompt}?nologo=true&seed=${seed}`;
+    fact.imageURL = imageUrl;
   }
 
   function displayIceberg(levels, type) {
     icebergChart.innerHTML = '';
-    levels.forEach((level, index) => {
+    levels.forEach((level) => {
       const levelDiv = document.createElement('div');
       levelDiv.className = 'level';
       levelDiv.setAttribute('data-depth', level.depth);
-      
+
       const titleEl = document.createElement('h2');
       titleEl.className = 'level-title';
-      titleEl.textContent = type === 'custom' 
-        ? `Level ${level.depth} - ${getLevelTitle(level.depth, type)}` 
-        : `Level ${level.depth} - ${getLevelTitle(level.depth, type)}`;
+      titleEl.textContent = `Level ${level.depth} - ${getLevelTitle(level.depth, type)}`;
       levelDiv.appendChild(titleEl);
-      
+
       const entriesList = document.createElement('ul');
       entriesList.className = 'entries';
       level.facts.forEach((fact, i) => {
@@ -368,7 +343,12 @@ document.addEventListener('DOMContentLoaded', () => {
   }
 
   function generateEntryContent(fact) {
-    return `<img src="${fact.imageURL}" alt="${fact.imagePrompt}" width="300" height="300" class="float-left"/><h3>${fact.name}</h3><p><strong>Description</strong>: ${fact.description}</p><p><strong>Significance</strong>: ${fact.significance}</p>${fact.controversy ? `<p><strong>Controversy</strong>: ${fact.controversy}</p>` : ''}<div style="clear: both;"></div>`;
+    return `<img src="${fact.imageURL}" alt="${fact.imagePrompt}" width="300" height="300" class="float-left"/>
+            <h3>${fact.name}</h3>
+            <p><strong>Description</strong>: ${fact.description}</p>
+            <p><strong>Significance</strong>: ${fact.significance}</p>
+            ${fact.controversy ? `<p><strong>Controversy</strong>: ${fact.controversy}</p>` : ''}
+            <div style="clear: both;"></div>`;
   }
 
   async function downloadAllResearch() {
