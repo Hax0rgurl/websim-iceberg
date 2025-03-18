@@ -8,7 +8,8 @@ document.addEventListener('DOMContentLoaded', () => {
   const icebergChart = document.getElementById('icebergChart');
   const topicType = document.getElementById('topicType');
   const levelCount = document.getElementById('levelCount');
-  const researchTextEl = document.createElement('div'); // Create a hidden element for research text
+  const researchTextEl = document.createElement('div'); // Create element since it doesn't exist in HTML
+  researchTextEl.id = 'researchText';
   researchTextEl.style.display = 'none';
   document.body.appendChild(researchTextEl);
 
@@ -225,7 +226,6 @@ document.addEventListener('DOMContentLoaded', () => {
 
   function getLevelDescription(depth, type, maxLevels) {
     const progress = depth / maxLevels;
-
     if (type === 'danger') {
       if (progress < 0.3) return 'Documented incidents with minimal risk';
       if (progress < 0.5) return 'Concerning cases with potential hazards';
@@ -233,7 +233,6 @@ document.addEventListener('DOMContentLoaded', () => {
       if (progress < 0.9) return 'Catastrophic events with widespread impact';
       return 'Existential threats and unprecedented disasters';
     }
-
     if (type === 'mystery') {
       if (progress < 0.3) return 'Intriguing but well-documented phenomena';
       if (progress < 0.5) return 'Unexplained incidents with multiple witnesses';
@@ -241,7 +240,6 @@ document.addEventListener('DOMContentLoaded', () => {
       if (progress < 0.9) return 'Ancient enigmas and supernatural theories';
       return 'Reality-defying phenomena and cosmic mysteries';
     }
-
     if (progress < 0.3) return 'Common knowledge with detailed documentation';
     if (progress < 0.5) return 'Specialist knowledge from academic sources';
     if (progress < 0.7) return 'Obscure findings from verified archives';
@@ -251,19 +249,15 @@ document.addEventListener('DOMContentLoaded', () => {
 
   async function generateIceberg(topic) {
     if (!topic) return;
-
     const type = topicType.value;
     const levels = parseInt(levelCount.value);
-
     if (levels < 3 || levels > 7) {
       alert('Please select between 3 and 7 levels');
       return;
     }
-
     toggleButtonState(generateBtn, true, 'Generating...');
     resetProgress();
     icebergChart.innerHTML = '';
-
     try {
       localStorage.setItem('lastTopic', topic);
       icebergData = await fetchIcebergData(topic, type, levels);
@@ -276,6 +270,13 @@ document.addEventListener('DOMContentLoaded', () => {
       toggleButtonState(generateBtn, false, 'Generate');
       setProgress(100);
     }
+  }
+
+  async function generateImageForFact(fact) {
+    const seed = Math.floor(Math.random() * 1000000);
+    const encodedPrompt = encodeURIComponent(fact.imagePrompt);
+    let imageUrl = `${IMAGE_API_URL}${encodedPrompt}?nologo=true&seed=${seed}&width=300&height=300`;
+    fact.imageURL = imageUrl;
   }
 
   async function fetchIcebergData(topic, type, levels) {
@@ -297,13 +298,6 @@ document.addEventListener('DOMContentLoaded', () => {
   async function fetchAllImages(levels) {
     const imagePromises = levels.flatMap(level => level.facts.map(fact => generateImageForFact(fact)));
     await Promise.all(imagePromises);
-  }
-
-  async function generateImageForFact(fact) {
-    const seed = Math.floor(Math.random() * 1000000);
-    const encodedPrompt = encodeURIComponent(fact.imagePrompt);
-    let imageUrl = `${IMAGE_API_URL}${encodedPrompt}?nologo=true&seed=${seed}&width=300&height=300`;
-    fact.imageURL = imageUrl;
   }
 
   function generateIcebergHTML(levels, type) {
@@ -391,11 +385,11 @@ document.addEventListener('DOMContentLoaded', () => {
         });
         return acc;
       }, `COMPLETE RESEARCH: ${category.toUpperCase()}\n\n`);
-      
-      researchTextEl.textContent = researchContent;
-      
+      // Add research text file
       zip.file(`${sanitizeFilename(category)}_research.txt`, researchContent);
-      
+      // Save research content to the hidden element for website generation
+      researchTextEl.textContent = researchContent;
+      // Add all images into the images folder
       for (const level of icebergData) {
         for (const fact of level.facts) {
           await addImageToZip(imgFolder, fact);
@@ -403,20 +397,12 @@ document.addEventListener('DOMContentLoaded', () => {
           setProgress((processedFacts / totalFacts) * 100);
         }
       }
-      
+      // Generate the full website index.html and styles.css
       const indexHTML = generateIndexHTML();
       zip.file("index.html", indexHTML);
       const stylesCSS = generateStylesCSS();
       zip.file("styles.css", stylesCSS);
-      
-      try {
-        const imageResponse = await fetch('/iceberg.jpg');
-        const imageBlob = await imageResponse.blob();
-        zip.file("iceberg.jpg", imageBlob);
-      } catch (error) {
-        console.error('Error downloading background image:', error);
-      }
-      
+      // Generate ZIP and trigger download
       const zipBlob = await zip.generateAsync({ type: 'blob' });
       triggerDownload(zipBlob, `${sanitizeFilename(category)}_website.zip`);
     } catch (error) {
@@ -439,12 +425,15 @@ document.addEventListener('DOMContentLoaded', () => {
   }
   
   function generateIndexHTML() {
+    // Build the iceberg HTML content from the generated data.
     const icebergContent = generateIcebergHTML(icebergData, topicType.value);
+    // Also include the research text (plain text without HTML tags)
     const researchText = researchTextEl.textContent || '';
-    
+    // This HTML template uses your provided markup and links the external stylesheet.
     return `<!DOCTYPE html>
 <html lang="en">
 <head>
+  <base href=".">
   <meta charset="UTF-8">
   <title>Generated Iceberg for ${categoryInput.value}</title>
   <link rel="stylesheet" href="styles.css">
@@ -457,14 +446,14 @@ document.addEventListener('DOMContentLoaded', () => {
       ${icebergContent}
     </div>
     <h2>Research Text</h2>
-    <pre class="research-text">${researchText}</pre>
+    <pre>${researchText}</pre>
   </div>
   <script>
     document.addEventListener('DOMContentLoaded', () => {
-      const panelItems = document.querySelectorAll('.entries li');
-      panelItems.forEach(item => {
-        item.addEventListener('click', () => {
-          const panel = item.querySelector('.panel-content');
+      // Add click event to all list items for the downloaded version
+      document.querySelectorAll('.entries li').forEach(li => {
+        li.addEventListener('click', () => {
+          const panel = li.querySelector('.panel-content');
           if (panel) {
             panel.classList.toggle('active');
           }
@@ -477,10 +466,11 @@ document.addEventListener('DOMContentLoaded', () => {
   }
   
   function generateStylesCSS() {
+    // Paste your provided CSS code here:
     return `body {
   margin: 0;
   padding: 0;
-  background-image: url('iceberg.jpg');
+  background-image: url('images/iceberg.jpg');
   background-size: cover;
   background-position: center;
   font-family: Arial, sans-serif;
@@ -536,6 +526,30 @@ p {
 .action-button:hover {
   background: rgba(255,255,255,0.7);
 }
+.action-button.generating {
+  background: linear-gradient(90deg,#ff0000,#ff9900,#33cc33,#00ccff,#9933ff);
+  background-size: 300% 300%;
+  animation: rainbowShimmer 2s linear infinite;
+  color: blue;
+  font-weight: bold;
+}
+.progress-bar {
+  width: 100%;
+  background: rgba(255,255,255,0.2);
+  border-radius: 5px;
+  overflow: hidden;
+  height: 10px;
+  margin: 10px 0;
+  position: relative;
+}
+.progress {
+  width: 0%;
+  height: 100%;
+  background: linear-gradient(90deg,#ff0000,#ff9900,#33cc33,#00ccff,#9933ff);
+  background-size: 300% 300%;
+  animation: rainbowShimmer 2s linear infinite;
+  transition: width 0.3s;
+}
 .iceberg-chart {
   margin: 50px auto;
   width: 90%;
@@ -545,6 +559,7 @@ p {
 .level {
   margin-bottom: 20px;
   overflow: hidden;
+  animation: slideOpen 0.8s ease-out forwards;
   padding: 15px;
   border-radius: 8px;
 }
@@ -561,6 +576,25 @@ p {
   background: rgba(0, 0, 20, 0.85);
 }
 .level[data-depth="7"] {
+  background: rgba(0, 0, 0, 0.95);
+}
+.level[data-depth="8"] {
+  background: rgba(0, 0, 40, 0.75);
+}
+.level[data-depth="9"] {
+  background: rgba(0, 0, 20, 0.85);
+}
+.level[data-depth="10"],
+.level[data-depth="11"],
+.level[data-depth="12"],
+.level[data-depth="13"],
+.level[data-depth="14"],
+.level[data-depth="15"],
+.level[data-depth="16"],
+.level[data-depth="17"],
+.level[data-depth="18"],
+.level[data-depth="19"],
+.level[data-depth="20"] {
   background: rgba(0, 0, 0, 0.95);
 }
 .level-title {
@@ -580,10 +614,23 @@ p {
   border-radius: 5px;
   transition: all 0.3s;
   cursor: pointer;
+  display: block;
+  opacity: 0;
+  transform: translateY(20px);
+  animation: fadeIn 0.5s forwards;
 }
 .entries li:hover {
   background: rgba(255,255,255,0.2);
   transform: scale(1.02);
+}
+.entries li:nth-child(1) {
+  animation-delay: 0.1s;
+}
+.entries li:nth-child(2) {
+  animation-delay: 0.2s;
+}
+.entries li:nth-child(3) {
+  animation-delay: 0.3s;
 }
 .panel-content {
   max-height: 0;
@@ -602,8 +649,6 @@ p {
 img.float-left {
   float: left;
   margin-right: 20px;
-  max-width: 300px;
-  height: auto;
 }
 h3 {
   margin-top: 0;
@@ -611,16 +656,81 @@ h3 {
 p {
   color: #fff;
 }
-.research-text {
+.topic-selector {
+  margin-bottom: 15px;
+}
+.topic-selector select,
+.level-selector input {
+  padding: 5px 10px;
+  font-size: 16px;
+  border-radius: 5px;
+  border: 1px solid rgba(255, 255, 255, 0.3);
+  background: rgba(255, 255, 255, 0.1);
+  color: #fff;
+  margin-left: 10px;
+}
+.topic-selector select:focus,
+.level-selector input:focus {
+  outline: none;
+  border-color: rgba(255, 255, 255, 0.5);
+}
+.controls {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  margin-bottom: 20px;
+}
+.level-selector {
+  margin-bottom: 15px;
+}
+#downloadBtn {
+  padding: 0 10px;
+}
+.button-group input[type="text"] {
+  height: 40px;
+}
+.action-button {
+  height: 40px;
+}
+.progress-bar {
+  margin-top: 10px;
+}
+pre {
   text-align: left;
   background: rgba(0, 0, 0, 0.5);
-  padding: 20px;
+  padding: 15px;
   border-radius: 8px;
+  overflow-x: auto;
   white-space: pre-wrap;
-  font-family: monospace;
-  max-height: 500px;
-  overflow-y: auto;
-  margin-top: 20px;
+  word-wrap: break-word;
+  max-width: 800px;
+  margin: 0 auto;
+}
+@keyframes rainbowShimmer {
+  0% {
+    background-position: 0% 50%;
+  }
+  100% {
+    background-position: 100% 50%;
+  }
+}
+@keyframes slideOpen {
+  from {
+    max-height: 0;
+    opacity: 0;
+    transform: translateX(-20px);
+  }
+  to {
+    max-height: 5000px;
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+@keyframes fadeIn {
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
 }`;
   }
 
