@@ -20,6 +20,10 @@ document.addEventListener('DOMContentLoaded', () => {
   downloadBtn.addEventListener('click', downloadAllResearch);
   topicType.addEventListener('change', updatePlaceholder);
 
+  import('https://cdn.jsdelivr.net/npm/jszip@3.10.1/+esm')
+    .then(module => window.JSZip = module.default)
+    .catch(error => console.error("Error loading JSZip:", error));
+
   function updatePlaceholder() {
     const type = topicType.value;
     categoryInput.placeholder = type === 'custom'
