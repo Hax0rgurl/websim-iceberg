@@ -1,4 +1,6 @@
 document.addEventListener('DOMContentLoaded', () => {
+  const IMAGE_API_URL = 'https://image.pollinations.ai/prompt/';
+
   const categoryInput = document.getElementById('categoryInput');
   const generateBtn = document.getElementById('generateBtn');
   const downloadBtn = document.getElementById('downloadBtn');
@@ -6,6 +8,9 @@ document.addEventListener('DOMContentLoaded', () => {
   const icebergChart = document.getElementById('icebergChart');
   const topicType = document.getElementById('topicType');
   const levelCount = document.getElementById('levelCount');
+  const researchTextEl = document.createElement('div'); // Create a hidden element for research text
+  researchTextEl.style.display = 'none';
+  document.body.appendChild(researchTextEl);
 
   let icebergData = [];
 
@@ -15,9 +20,9 @@ document.addEventListener('DOMContentLoaded', () => {
 
   function updatePlaceholder() {
     const type = topicType.value;
-    categoryInput.placeholder = type === 'custom' 
-      ? 'Enter your topic...' 
-      : type === 'mystery' 
+    categoryInput.placeholder = type === 'custom'
+      ? 'Enter your topic...'
+      : type === 'mystery'
         ? 'e.g., Ancient Civilizations, UFO Sightings...'
         : 'e.g., Natural Disasters, Deep Sea Exploration...';
   }
@@ -45,7 +50,7 @@ document.addEventListener('DOMContentLoaded', () => {
         7: 'Ancient Secret'
       };
       return titles[depth] || `Level ${depth}`;
-    } else { // custom type
+    } else {
       const category = categoryInput.value.toLowerCase();
       let titles;
       if (category.includes('food') || category.includes('cooking') || category.includes('cuisine')) {
@@ -80,13 +85,13 @@ document.addEventListener('DOMContentLoaded', () => {
         };
       } else if (category.includes('tech') || category.includes('technology') || category.includes('digital')) {
         titles = {
-          1: 'Consumer Issues',
-          2: 'System Glitches',
-          3: 'Hardware Hiccups',
-          4: 'Software Bugs',
-          5: 'Network Anomalies',
-          6: 'Data Crashes',
-          7: 'Code Catastrophes'
+          1: 'Consumer Grade',
+          2: 'Professional',
+          3: 'Cutting Edge',
+          4: 'Experimental',
+          5: 'Prototype',
+          6: 'Classified',
+          7: 'Future Tech'
         };
       } else if (category.includes('art') || category.includes('culture') || category.includes('creative')) {
         titles = {
@@ -100,47 +105,32 @@ document.addEventListener('DOMContentLoaded', () => {
         };
       } else if (category.includes('nature') || category.includes('animal') || category.includes('wildlife')) {
         titles = {
-          1: 'Ordinary Sightings',
+          1: 'Common Species',
           2: 'Rare Finds',
           3: 'Endangered',
           4: 'Near Mythical',
-          5: 'Recently Spotted',
-          6: 'Elusive',
+          5: 'Recently Discovered',
+          6: 'Unconfirmed',
           7: 'Legendary'
         };
       } else {
         titles = {
-          1: 'Initial Observations',
-          2: 'Emerging Trends',
-          3: 'Notable Exceptions',
-          4: 'Rare Occurrences',
-          5: 'Extraordinary Cases',
-          6: 'Unprecedented Findings',
-          7: 'Ultimate Rarities'
+          1: 'Surface Level',
+          2: 'Intermediate',
+          3: 'Advanced',
+          4: 'Expert',
+          5: 'Specialist',
+          6: 'Master',
+          7: 'Ultimate'
         };
       }
-      const title = titles[depth] || `Unique Level ${depth}`;
-      // Ensure we do not output a duplicate such as "Level 1 - Level 1"
-      if (title.toLowerCase() === `level ${depth}`.toLowerCase()) {
-        const fallback = {
-          1: 'Initial Observations',
-          2: 'Emerging Trends',
-          3: 'Notable Exceptions',
-          4: 'Rare Occurrences',
-          5: 'Extraordinary Cases',
-          6: 'Unprecedented Findings',
-          7: 'Ultimate Rarities'
-        };
-        return fallback[depth] || `Unique Level ${depth}`;
-      }
-      return title;
+      return titles[depth] || `Level ${depth}`;
     }
   }
 
   function generateIcebergPrompt(topic, type, levels) {
     let specificInstructions = '';
-    
-    // Add topic-specific instructions
+
     if (type === 'custom') {
       const lowerTopic = topic.toLowerCase();
       if (lowerTopic.includes('food') || lowerTopic.includes('cooking') || lowerTopic.includes('cuisine')) {
@@ -172,7 +162,7 @@ document.addEventListener('DOMContentLoaded', () => {
         - Peculiar student traditions
         - Unexpected school facilities
         - Administrative mishaps
-        Avoid focusing on dangerous or harmful incidents.`;
+        - Focus on dangerous or harmful incidents.`;
       }
     }
 
@@ -181,13 +171,13 @@ document.addEventListener('DOMContentLoaded', () => {
     ${specificInstructions}
 
     Requirements:
-    - All information must be factually accurate and verifiable
-    - Each fact must include an imagePrompt field containing a description of an image related to the fact
+    - All information must always be factually accurate and verifiable. Provide citations if possible, if unable to do this use best documented conspiracies or theories or info.
+    - Each fact must include an imagePrompt field to generate an image related to the fact.
     - Each fact must include 2-3 sentences for each of the following sections: description, significance, and controversy (if any). Be detailed.
-    - If the user's topic includes "DO NOT" or similar negative instructions, those elements must be completely omitted
-    - Facts should be real, documented cases or findings
-    - Each entry should be a specific, concrete example rather than a general category
-    - Focus on actual occurrences and findings rather than theories or possibilities
+    - If the user's topic includes "DO NOT" or similar negative instructions, those elements must be completely omitted.
+    - Facts should be real, documented cases or findings from the most well-known (level 1) down to the most obscure and controversial (last level).
+    - Each entry should be a specific, concrete example rather than a general category or abstract information.
+    - Focus on actual occurrences and findings rather than theories or possibilities.
 
     Guidelines for ${type === 'custom' ? 'Standard' : type.charAt(0).toUpperCase() + type.slice(1)} Mode:
     ${generateLevelGuidelines(type, levels)}
@@ -235,7 +225,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
   function getLevelDescription(depth, type, maxLevels) {
     const progress = depth / maxLevels;
-    
+
     if (type === 'danger') {
       if (progress < 0.3) return 'Documented incidents with minimal risk';
       if (progress < 0.5) return 'Concerning cases with potential hazards';
@@ -243,7 +233,7 @@ document.addEventListener('DOMContentLoaded', () => {
       if (progress < 0.9) return 'Catastrophic events with widespread impact';
       return 'Existential threats and unprecedented disasters';
     }
-    
+
     if (type === 'mystery') {
       if (progress < 0.3) return 'Intriguing but well-documented phenomena';
       if (progress < 0.5) return 'Unexplained incidents with multiple witnesses';
@@ -251,8 +241,7 @@ document.addEventListener('DOMContentLoaded', () => {
       if (progress < 0.9) return 'Ancient enigmas and supernatural theories';
       return 'Reality-defying phenomena and cosmic mysteries';
     }
-    
-    // Custom/Standard type
+
     if (progress < 0.3) return 'Common knowledge with detailed documentation';
     if (progress < 0.5) return 'Specialist knowledge from academic sources';
     if (progress < 0.7) return 'Obscure findings from verified archives';
@@ -262,10 +251,10 @@ document.addEventListener('DOMContentLoaded', () => {
 
   async function generateIceberg(topic) {
     if (!topic) return;
-    
+
     const type = topicType.value;
     const levels = parseInt(levelCount.value);
-    
+
     if (levels < 3 || levels > 7) {
       alert('Please select between 3 and 7 levels');
       return;
@@ -276,9 +265,7 @@ document.addEventListener('DOMContentLoaded', () => {
     icebergChart.innerHTML = '';
 
     try {
-      // Store topic in localStorage for reference
       localStorage.setItem('lastTopic', topic);
-      
       icebergData = await fetchIcebergData(topic, type, levels);
       await fetchAllImages(icebergData);
       displayIceberg(icebergData, type);
@@ -313,40 +300,40 @@ document.addEventListener('DOMContentLoaded', () => {
   }
 
   async function generateImageForFact(fact) {
-    try {
-      const response = await fetch('/api/ai_completion', {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          'Accept': 'application/json'
-        },
-        body: JSON.stringify({
-          prompt: `Generate a detailed and vivid image description for the following prompt:
-          "${fact.imagePrompt}"
-          Ensure the description is suitable for image generation and avoid any disallowed content.`,
-          data: fact.imagePrompt
-        })
+    const seed = Math.floor(Math.random() * 1000000);
+    const encodedPrompt = encodeURIComponent(fact.imagePrompt);
+    let imageUrl = `${IMAGE_API_URL}${encodedPrompt}?nologo=true&seed=${seed}&width=300&height=300`;
+    fact.imageURL = imageUrl;
+  }
+
+  function generateIcebergHTML(levels, type) {
+    let html = '';
+    levels.forEach(level => {
+      html += `<div class="level" data-depth="${level.depth}">
+        <h2 class="level-title">Level ${level.depth} - ${getLevelTitle(level.depth, type)}</h2>
+        <ul class="entries">`;
+      level.facts.forEach(fact => {
+        html += `<li>${fact.name}
+          <div class="panel-content">
+            ${generateEntryContent(fact)}
+          </div>
+        </li>`;
       });
-      const data = await response.json();
-      fact.imageURL = `https://dummyimage.com/300x300/000/fff&text=${encodeURIComponent(fact.name)}`;
-    } catch (error) {
-      console.error('Error generating image:', error);
-      fact.imageURL = '';
-    }
+      html += `</ul></div>`;
+    });
+    return html;
   }
 
   function displayIceberg(levels, type) {
     icebergChart.innerHTML = '';
-    levels.forEach((level, index) => {
+    levels.forEach((level) => {
       const levelDiv = document.createElement('div');
       levelDiv.className = 'level';
       levelDiv.setAttribute('data-depth', level.depth);
-      
       const titleEl = document.createElement('h2');
       titleEl.className = 'level-title';
       titleEl.textContent = `Level ${level.depth} - ${getLevelTitle(level.depth, type)}`;
       levelDiv.appendChild(titleEl);
-      
       const entriesList = document.createElement('ul');
       entriesList.className = 'entries';
       level.facts.forEach((fact, i) => {
@@ -404,7 +391,11 @@ document.addEventListener('DOMContentLoaded', () => {
         });
         return acc;
       }, `COMPLETE RESEARCH: ${category.toUpperCase()}\n\n`);
+      
+      researchTextEl.textContent = researchContent;
+      
       zip.file(`${sanitizeFilename(category)}_research.txt`, researchContent);
+      
       for (const level of icebergData) {
         for (const fact of level.facts) {
           await addImageToZip(imgFolder, fact);
@@ -412,8 +403,22 @@ document.addEventListener('DOMContentLoaded', () => {
           setProgress((processedFacts / totalFacts) * 100);
         }
       }
+      
+      const indexHTML = generateIndexHTML();
+      zip.file("index.html", indexHTML);
+      const stylesCSS = generateStylesCSS();
+      zip.file("styles.css", stylesCSS);
+      
+      try {
+        const imageResponse = await fetch('/iceberg.jpg');
+        const imageBlob = await imageResponse.blob();
+        zip.file("iceberg.jpg", imageBlob);
+      } catch (error) {
+        console.error('Error downloading background image:', error);
+      }
+      
       const zipBlob = await zip.generateAsync({ type: 'blob' });
-      triggerDownload(zipBlob, `${sanitizeFilename(category)}_research.zip`);
+      triggerDownload(zipBlob, `${sanitizeFilename(category)}_website.zip`);
     } catch (error) {
       console.error('Error downloading research:', error);
       alert('Error downloading research');
@@ -422,7 +427,7 @@ document.addEventListener('DOMContentLoaded', () => {
       setProgress(100);
     }
   }
-
+  
   async function addImageToZip(imgFolder, fact) {
     try {
       const response = await fetch(fact.imageURL);
@@ -431,6 +436,192 @@ document.addEventListener('DOMContentLoaded', () => {
     } catch (error) {
       console.error(`Error downloading image for "${fact.name}":`, error);
     }
+  }
+  
+  function generateIndexHTML() {
+    const icebergContent = generateIcebergHTML(icebergData, topicType.value);
+    const researchText = researchTextEl.textContent || '';
+    
+    return `<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Generated Iceberg for ${categoryInput.value}</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="overlay"></div>
+  <div class="container">
+    <h1>Generated Iceberg for ${categoryInput.value}</h1>
+    <div id="icebergChart" class="iceberg-chart">
+      ${icebergContent}
+    </div>
+    <h2>Research Text</h2>
+    <pre class="research-text">${researchText}</pre>
+  </div>
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      const panelItems = document.querySelectorAll('.entries li');
+      panelItems.forEach(item => {
+        item.addEventListener('click', () => {
+          const panel = item.querySelector('.panel-content');
+          if (panel) {
+            panel.classList.toggle('active');
+          }
+        });
+      });
+    });
+  </script>
+</body>
+</html>`;
+  }
+  
+  function generateStylesCSS() {
+    return `body {
+  margin: 0;
+  padding: 0;
+  background-image: url('iceberg.jpg');
+  background-size: cover;
+  background-position: center;
+  font-family: Arial, sans-serif;
+  color: #fff;
+  text-align: center;
+  min-height: 100vh;
+}
+.overlay {
+  background: rgba(0,0,50,0.6);
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 1;
+}
+.container {
+  position: relative;
+  z-index: 2;
+  padding: 50px 20px;
+}
+h1 {
+  font-size: 48px;
+  margin-bottom: 10px;
+  text-shadow: 2px 2px 4px rgba(0,0,0,0.5);
+}
+p {
+  font-size: 18px;
+}
+.button-group {
+  display: flex;
+  gap: 10px;
+  justify-content: center;
+  align-items: center;
+  margin: 20px 0;
+}
+.button-group input[type="text"], .action-button {
+  height: 40px;
+}
+.action-button {
+  padding: 0 20px;
+  font-size: 18px;
+  border: none;
+  border-radius: 5px;
+  background: rgba(255,255,255,0.5);
+  color: black;
+  cursor: pointer;
+  transition: background 0.3s;
+  font-weight: normal;
+  height: 40px;
+  line-height: 40px;
+}
+.action-button:hover {
+  background: rgba(255,255,255,0.7);
+}
+.iceberg-chart {
+  margin: 50px auto;
+  width: 90%;
+  max-width: 800px;
+  text-align: left;
+}
+.level {
+  margin-bottom: 20px;
+  overflow: hidden;
+  padding: 15px;
+  border-radius: 8px;
+}
+.level[data-depth="1"],
+.level[data-depth="2"],
+.level[data-depth="3"],
+.level[data-depth="4"] {
+  background: rgba(0, 0, 50, 0.6);
+}
+.level[data-depth="5"] {
+  background: rgba(0, 0, 40, 0.75);
+}
+.level[data-depth="6"] {
+  background: rgba(0, 0, 20, 0.85);
+}
+.level[data-depth="7"] {
+  background: rgba(0, 0, 0, 0.95);
+}
+.level-title {
+  font-size: 24px;
+  margin-bottom: 10px;
+  text-decoration: underline;
+  text-shadow: 1px 1px 2px rgba(0,0,0,0.5);
+}
+.entries {
+  list-style: none;
+  padding: 0;
+}
+.entries li {
+  background: rgba(255,255,255,0.1);
+  padding: 10px;
+  margin-bottom: 5px;
+  border-radius: 5px;
+  transition: all 0.3s;
+  cursor: pointer;
+}
+.entries li:hover {
+  background: rgba(255,255,255,0.2);
+  transform: scale(1.02);
+}
+.panel-content {
+  max-height: 0;
+  overflow: hidden;
+  transition: max-height 0.5s ease-out, padding 0.5s ease-out;
+  background: rgba(0,0,0,0.5);
+  margin-top: 10px;
+  border-radius: 5px;
+  padding: 0 15px;
+  color: #fff;
+}
+.panel-content.active {
+  max-height: 5000px;
+  padding: 15px;
+}
+img.float-left {
+  float: left;
+  margin-right: 20px;
+  max-width: 300px;
+  height: auto;
+}
+h3 {
+  margin-top: 0;
+}
+p {
+  color: #fff;
+}
+.research-text {
+  text-align: left;
+  background: rgba(0, 0, 0, 0.5);
+  padding: 20px;
+  border-radius: 8px;
+  white-space: pre-wrap;
+  font-family: monospace;
+  max-height: 500px;
+  overflow-y: auto;
+  margin-top: 20px;
+}`;
   }
 
   function toggleButtonState(button, isLoading, text) {
