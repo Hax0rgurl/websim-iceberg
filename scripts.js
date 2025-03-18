@@ -281,32 +281,23 @@ document.addEventListener('DOMContentLoaded', () => {
       const imgFolder = zip.folder('images');
       let totalFacts = 0;
       let processedFacts = 0;
-      
-      // Count total facts first
-      icebergData.forEach(level => {
-        totalFacts += level.facts.length;
-      });
-      
       const researchContent = icebergData.reduce((acc, level) => {
         acc += `\n=== Level ${level.depth} - ${getLevelTitle(level.depth, topicType.value)} ===\n\n`;
         level.facts.forEach(fact => {
+          totalFacts++;
           const content = stripHTML(generateEntryContent(fact));
           acc += `--- ${fact.name} ---\n${content}\n\n`;
         });
         return acc;
       }, `COMPLETE RESEARCH: ${category.toUpperCase()}\n\n`);
-      
       zip.file(`${sanitizeFilename(category)}_research.txt`, researchContent);
-      
-      // Process level by level, fact by fact
       for (const level of icebergData) {
         for (const fact of level.facts) {
-          const success = await addImageToZip(imgFolder, fact);
+          await addImageToZip(imgFolder, fact);
           processedFacts++;
           setProgress((processedFacts / totalFacts) * 100);
         }
       }
-      
       const zipBlob = await zip.generateAsync({ type: 'blob' });
       triggerDownload(zipBlob, `${sanitizeFilename(category)}_research.zip`);
     } catch (error) {
@@ -320,14 +311,28 @@ document.addEventListener('DOMContentLoaded', () => {
 
   async function addImageToZip(imgFolder, fact) {
     try {
-      const response = await fetch(fact.imageURL);
-      const blob = await response.blob();
-      const filename = `${sanitizeFilename(fact.name)}.jpg`;
-      imgFolder.file(filename, blob);
-      return true; // Successfully added
+      const img = new Image();
+      img.crossOrigin = 'anonymous';
+      
+      const imageLoaded = new Promise((resolve, reject) => {
+        img.onload = () => resolve();
+        img.onerror = () => reject(new Error(`Failed to load image for "${fact.name}"`));
+        img.src = fact.imageURL + (fact.imageURL.includes('?') ? '&' : '?') + 'cachebust=' + new Date().getTime();
+      });
+      
+      await imageLoaded;
+      
+      const canvas = document.createElement('canvas');
+      canvas.width = img.width;
+      canvas.height = img.height;
+      const ctx = canvas.getContext('2d');
+      ctx.drawImage(img, 0, 0);
+      
+      const blob = await new Promise(resolve => canvas.toBlob(resolve, 'image/jpeg', 0.95));
+      imgFolder.file(`${sanitizeFilename(fact.name)}.jpg`, blob);
     } catch (error) {
       console.error(`Error downloading image for "${fact.name}":`, error);
-      return false; // Failed to add
+      imgFolder.file(`${sanitizeFilename(fact.name)}_image_url.txt`, fact.imageURL);
     }
   }
 
