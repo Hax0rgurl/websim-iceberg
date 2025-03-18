@@ -281,23 +281,32 @@ document.addEventListener('DOMContentLoaded', () => {
       const imgFolder = zip.folder('images');
       let totalFacts = 0;
       let processedFacts = 0;
+      
+      // Count total facts first
+      icebergData.forEach(level => {
+        totalFacts += level.facts.length;
+      });
+      
       const researchContent = icebergData.reduce((acc, level) => {
         acc += `\n=== Level ${level.depth} - ${getLevelTitle(level.depth, topicType.value)} ===\n\n`;
         level.facts.forEach(fact => {
-          totalFacts++;
           const content = stripHTML(generateEntryContent(fact));
           acc += `--- ${fact.name} ---\n${content}\n\n`;
         });
         return acc;
       }, `COMPLETE RESEARCH: ${category.toUpperCase()}\n\n`);
+      
       zip.file(`${sanitizeFilename(category)}_research.txt`, researchContent);
+      
+      // Process level by level, fact by fact
       for (const level of icebergData) {
         for (const fact of level.facts) {
-          await addImageToZip(imgFolder, fact);
+          const success = await addImageToZip(imgFolder, fact);
           processedFacts++;
           setProgress((processedFacts / totalFacts) * 100);
         }
       }
+      
       const zipBlob = await zip.generateAsync({ type: 'blob' });
       triggerDownload(zipBlob, `${sanitizeFilename(category)}_research.zip`);
     } catch (error) {
@@ -313,9 +322,12 @@ document.addEventListener('DOMContentLoaded', () => {
     try {
       const response = await fetch(fact.imageURL);
       const blob = await response.blob();
-      imgFolder.file(`${sanitizeFilename(fact.name)}.jpg`, blob);
+      const filename = `${sanitizeFilename(fact.name)}.jpg`;
+      imgFolder.file(filename, blob);
+      return true; // Successfully added
     } catch (error) {
       console.error(`Error downloading image for "${fact.name}":`, error);
+      return false; // Failed to add
     }
   }
 
