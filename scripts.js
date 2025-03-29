@@ -140,8 +140,8 @@ document.addEventListener('DOMContentLoaded', () => {
     const type = topicType.value;
     const levels = parseInt(levelCount.value);
 
-    if (levels < 3 || levels > 7) {
-      alert('Please select between 3 and 7 levels');
+    if (levels < 3) {
+      alert('Please select at least 3 levels');
       return;
     }
 
