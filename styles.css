@@ -207,23 +207,6 @@ p {
 .progress-bar {
   margin-top: 10px;
 }
-.flag-link {
-  position: absolute;
-  top: 20px;
-  right: 20px;
-  z-index: 3;
-}
-.french-flag {
-  width: 60px;
-  height: 40px;
-  border-radius: 4px;
-  box-shadow: 0 2px 5px rgba(0,0,0,0.3);
-  background: linear-gradient(to right, #0055A4 33.3%, #ffffff 33.3%, #ffffff 66.6%, #EF4135 66.6%);
-  transition: transform 0.2s;
-}
-.french-flag:hover {
-  transform: scale(1.1);
-}
 @keyframes rainbowShimmer {
   0% {
     background-position: 0% 50%;
