@@ -19,9 +19,21 @@ export async function generateIcebergData(topic, type, levels) {
     });
     
     // Parse the JSON response
-    return JSON.parse(completion.content);
+    const result = JSON.parse(completion.content);
+    
+    // Check if we got fewer levels than requested
+    if (result.levels.length < levels) {
+      result.adjustedLevels = result.levels.length;
+    }
+    
+    return result;
   } catch (error) {
     console.error('AI generation error:', error);
+    // If we get an error that might be related to token limits, return a reduced result
+    if (levels > 5 && (error.message.includes('token') || error.message.includes('limit') || error.message.includes('capacity'))) {
+      const adjustedLevels = Math.max(3, Math.min(5, levels - 2));
+      return generateIcebergData(topic, type, adjustedLevels);
+    }
     throw new Error('Failed to generate iceberg data');
   }
 }

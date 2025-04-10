@@ -157,6 +157,20 @@ document.addEventListener('DOMContentLoaded', () => {
       const data = await generateIcebergData(topic, type, levels);
       icebergData = data.levels;
       
+      // Check if we had to adjust the level count
+      if (data.adjustedLevels && data.adjustedLevels < levels) {
+        const notification = document.createElement('div');
+        notification.className = 'notification';
+        notification.textContent = `Could only generate ${data.adjustedLevels} levels due to limitations. Try a smaller number for better results.`;
+        document.body.appendChild(notification);
+        
+        // Remove notification after 5 seconds
+        setTimeout(() => {
+          notification.classList.add('fade-out');
+          setTimeout(() => notification.remove(), 500);
+        }, 5000);
+      }
+      
       setProgress(50); // AI generation completed
       
       await fetchAllImages(icebergData);
