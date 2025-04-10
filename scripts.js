@@ -157,6 +157,38 @@ document.addEventListener('DOMContentLoaded', () => {
       const data = await generateIcebergData(topic, type, levels);
       icebergData = data.levels;
       
+      // Check if we got fewer levels than requested and show notification
+      if (data.adjustedLevels && data.adjustedLevels < levels) {
+        showNotification(`Generated ${data.adjustedLevels} levels instead of ${levels} due to complexity limits.`);
+      }
+      
+      generateResearchText(icebergData, topic);
+      setProgress(50); // AI generation completed
+      
+      await fetchAllImages(icebergData);
+      displayIceberg(icebergData, type);
+      
+    } catch (error) {
+      console.error('Error generating iceberg:', error);
+      alert('Error generating iceberg: ' + error.message);
+    } finally {
+      toggleButtonState(generateBtn, false, 'Generate');
+      setProgress(100);
+    }
+  }
+  
+  function showNotification(message) {
+    const notification = document.createElement('div');
+    notification.className = 'notification';
+    notification.textContent = message;
+    document.body.appendChild(notification);
+    
+    setTimeout(() => {
+      notification.classList.add('fade-out');
+      setTimeout(() => notification.remove(), 500);
+    }, 5000);
+  }
+
   function generateResearchText(levels, topic) {
     const researchContent = levels.reduce((acc, level) => {
       acc += `\n=== Level ${level.depth} - ${getLevelTitle(level.depth, topicType.value)} ===\n\n`;
