@@ -297,16 +297,28 @@ document.addEventListener('DOMContentLoaded', () => {
       const imgFolder = zip.folder('images');
       let totalFacts = 0;
       let processedFacts = 0;
-      const researchContent = icebergData.reduce((acc, level) => {
-        acc += `\n=== Level ${level.depth} - ${getLevelTitle(level.depth, topicType.value)} ===\n\n`;
-        level.facts.forEach(fact => {
-          totalFacts++;
-          const content = stripHTML(generateEntryContent(fact));
-          acc += `--- ${fact.name} ---\n${content}\n\n`;
-        });
-        return acc;
-      }, `COMPLETE RESEARCH: ${category.toUpperCase()}\n\n`);
+      
+      // Use the content from researchTextEl if available, or generate it
+      const researchContent = researchTextEl.textContent || 
+        icebergData.reduce((acc, level) => {
+          acc += `\n=== Level ${level.depth} - ${getLevelTitle(level.depth, topicType.value)} ===\n\n`;
+          level.facts.forEach(fact => {
+            acc += `--- ${fact.name} ---\n`;
+            acc += `Description: ${fact.description}\n`;
+            acc += `Significance: ${fact.significance}\n`;
+            if (fact.controversy) acc += `Controversy: ${fact.controversy}\n`;
+            acc += '\n';
+          });
+          return acc;
+        }, `COMPLETE RESEARCH: ${category.toUpperCase()}\n\n`);
+      
+      // Add research text to zip
       zip.file(`${sanitizeFilename(category)}_research.txt`, researchContent);
+      
+      // Count total facts for progress tracking
+      icebergData.forEach(level => totalFacts += level.facts.length);
+      
+      // Download and add each image to the zip
       for (const level of icebergData) {
         for (const fact of level.facts) {
           await addImageToZip(imgFolder, fact);
@@ -314,11 +326,12 @@ document.addEventListener('DOMContentLoaded', () => {
           setProgress((processedFacts / totalFacts) * 100);
         }
       }
+      
       const zipBlob = await zip.generateAsync({ type: 'blob' });
       triggerDownload(zipBlob, `${sanitizeFilename(category)}_research.zip`);
     } catch (error) {
       console.error('Error downloading research:', error);
-      alert('Error downloading research');
+      alert('Error downloading research: ' + error.message);
     } finally {
       toggleButtonState(downloadBtn, false, 'Download All');
       setProgress(100);
@@ -348,6 +361,7 @@ document.addEventListener('DOMContentLoaded', () => {
       imgFolder.file(`${sanitizeFilename(fact.name)}.jpg`, blob);
     } catch (error) {
       console.error(`Error downloading image for "${fact.name}":`, error);
+      // Fallback: just store the image URL in a text file
       imgFolder.file(`${sanitizeFilename(fact.name)}_image_url.txt`, fact.imageURL);
     }
   }
