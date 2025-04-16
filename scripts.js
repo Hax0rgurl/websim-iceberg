@@ -298,22 +298,12 @@ document.addEventListener('DOMContentLoaded', () => {
       let totalFacts = 0;
       let processedFacts = 0;
       
-      // Use the content from researchTextEl if available, or generate it
-      const researchContent = researchTextEl.textContent || 
-        icebergData.reduce((acc, level) => {
-          acc += `\n=== Level ${level.depth} - ${getLevelTitle(level.depth, topicType.value)} ===\n\n`;
-          level.facts.forEach(fact => {
-            acc += `--- ${fact.name} ---\n`;
-            acc += `Description: ${fact.description}\n`;
-            acc += `Significance: ${fact.significance}\n`;
-            if (fact.controversy) acc += `Controversy: ${fact.controversy}\n`;
-            acc += '\n';
-          });
-          return acc;
-        }, `COMPLETE RESEARCH: ${category.toUpperCase()}\n\n`);
+      // Get the research content from our stored element
+      const researchContent = researchTextEl.textContent;
       
-      // Add research text to zip
+      // Add research text to zip as the first thing we do
       zip.file(`${sanitizeFilename(category)}_research.txt`, researchContent);
+      console.log("Added research text to ZIP:", researchContent.substring(0, 100) + "...");
       
       // Count total facts for progress tracking
       icebergData.forEach(level => totalFacts += level.facts.length);
@@ -321,9 +311,14 @@ document.addEventListener('DOMContentLoaded', () => {
       // Download and add each image to the zip
       for (const level of icebergData) {
         for (const fact of level.facts) {
-          await addImageToZip(imgFolder, fact);
-          processedFacts++;
-          setProgress((processedFacts / totalFacts) * 100);
+          try {
+            await addImageToZip(imgFolder, fact);
+            processedFacts++;
+            setProgress((processedFacts / totalFacts) * 100);
+          } catch (imageError) {
+            console.error(`Failed to add image for "${fact.name}":`, imageError);
+            // Continue with other images even if one fails
+          }
         }
       }
       
@@ -365,7 +360,7 @@ document.addEventListener('DOMContentLoaded', () => {
       const encodedPrompt = encodeURIComponent(fact.imagePrompt);
       const seed = Math.floor(Math.random() * 1000000);
       // Generate a fresh pollinations URL as a fallback
-      const pollinationsURL = `${AI_CONFIG.imageApiUrl}${encodedPrompt}?nologo=true&seed=${seed}&width=300&height=300`;
+      const pollinationsURL = `${AI_CONFIG.imageApiUrl}${encodedPrompt}?nologo=true&seed=${seed}&width=1280&height=1280`;
       imgFolder.file(`${sanitizeFilename(fact.name)}_image_url.txt`, pollinationsURL);
     }
   }
