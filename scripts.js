@@ -226,11 +226,11 @@ document.addEventListener('DOMContentLoaded', () => {
 
   async function generateImageForFact(fact) {
     try {
-      // Use the new AI image generation service
+      // Use the AI image generation service - falls back to pollinations in the ai-service.js
       fact.imageURL = await generateImage(fact.imagePrompt);
     } catch (error) {
       console.error(`Error generating image for "${fact.name}":`, error);
-      // Fallback
+      // Fallback directly to pollinations
       const seed = Math.floor(Math.random() * 1000000);
       const encodedPrompt = encodeURIComponent(fact.imagePrompt);
       fact.imageURL = `${AI_CONFIG.imageApiUrl}${encodedPrompt}?nologo=true&seed=${seed}&width=300&height=300`;
@@ -361,8 +361,12 @@ document.addEventListener('DOMContentLoaded', () => {
       imgFolder.file(`${sanitizeFilename(fact.name)}.jpg`, blob);
     } catch (error) {
       console.error(`Error downloading image for "${fact.name}":`, error);
-      // Fallback: just store the image URL in a text file
-      imgFolder.file(`${sanitizeFilename(fact.name)}_image_url.txt`, fact.imageURL);
+      // In case of error, fall back to saving the image URL as text
+      const encodedPrompt = encodeURIComponent(fact.imagePrompt);
+      const seed = Math.floor(Math.random() * 1000000);
+      // Generate a fresh pollinations URL as a fallback
+      const pollinationsURL = `${AI_CONFIG.imageApiUrl}${encodedPrompt}?nologo=true&seed=${seed}&width=300&height=300`;
+      imgFolder.file(`${sanitizeFilename(fact.name)}_image_url.txt`, pollinationsURL);
     }
   }
 
