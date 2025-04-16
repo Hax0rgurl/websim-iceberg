@@ -9,19 +9,27 @@ document.addEventListener('DOMContentLoaded', () => {
   const icebergChart = document.getElementById('icebergChart');
   const topicType = document.getElementById('topicType');
   const levelCount = document.getElementById('levelCount');
-  const researchTextEl = document.createElement('div'); // Hidden element to store research
+  
+  // Create hidden element to store research
+  const researchTextEl = document.createElement('div');
   researchTextEl.id = 'researchText';
   researchTextEl.style.display = 'none';
   document.body.appendChild(researchTextEl);
 
   let icebergData = [];
+  let researchContent = '';
 
   generateBtn.addEventListener('click', () => generateIceberg(categoryInput.value.trim()));
   downloadBtn.addEventListener('click', downloadAllResearch);
   topicType.addEventListener('change', updatePlaceholder);
 
+  // Load JSZip once
+  let JSZip;
   import('https://cdn.jsdelivr.net/npm/jszip@3.10.1/+esm')
-    .then(module => window.JSZip = module.default)
+    .then(module => {
+      JSZip = module.default;
+      console.log("JSZip loaded successfully");
+    })
     .catch(error => console.error("Error loading JSZip:", error));
 
   function updatePlaceholder() {
@@ -162,7 +170,11 @@ document.addEventListener('DOMContentLoaded', () => {
         showNotification(`Generated ${data.adjustedLevels} levels instead of ${levels} due to complexity limits.`);
       }
       
-      generateResearchText(icebergData, topic);
+      // Store research content both in element and variable
+      researchContent = generateResearchText(icebergData, topic);
+      researchTextEl.textContent = researchContent;
+      console.log("Research text generated:", researchContent.substring(0, 100) + "...");
+      
       setProgress(50); // AI generation completed
       
       await fetchAllImages(icebergData);
@@ -190,19 +202,20 @@ document.addEventListener('DOMContentLoaded', () => {
   }
 
   function generateResearchText(levels, topic) {
-    const researchContent = levels.reduce((acc, level) => {
-      acc += `\n=== Level ${level.depth} - ${getLevelTitle(level.depth, topicType.value)} ===\n\n`;
-      level.facts.forEach(fact => {
-        acc += `--- ${fact.name} ---\n`;
-        acc += `Description: ${fact.description}\n`;
-        acc += `Significance: ${fact.significance}\n`;
-        if (fact.controversy) acc += `Controversy: ${fact.controversy}\n`;
-        acc += '\n';
-      });
-      return acc;
-    }, `COMPLETE RESEARCH: ${topic.toUpperCase()}\n\n`);
+    let content = `COMPLETE RESEARCH: ${topic.toUpperCase()}\n\n`;
     
-    researchTextEl.textContent = researchContent;
+    levels.forEach(level => {
+      content += `\n=== Level ${level.depth} - ${getLevelTitle(level.depth, topicType.value)} ===\n\n`;
+      level.facts.forEach(fact => {
+        content += `--- ${fact.name} ---\n`;
+        content += `Description: ${fact.description}\n`;
+        content += `Significance: ${fact.significance}\n`;
+        if (fact.controversy) content += `Controversy: ${fact.controversy}\n`;
+        content += '\n';
+      });
+    });
+    
+    return content;
   }
 
   async function fetchAllImages(levels) {
@@ -233,7 +246,7 @@ document.addEventListener('DOMContentLoaded', () => {
       // Fallback directly to pollinations
       const seed = Math.floor(Math.random() * 1000000);
       const encodedPrompt = encodeURIComponent(fact.imagePrompt);
-      fact.imageURL = `${AI_CONFIG.imageApiUrl}${encodedPrompt}?nologo=true&seed=${seed}&width=300&height=300`;
+      fact.imageURL = `${AI_CONFIG.imageApiUrl}${encodedPrompt}?nologo=true&seed=${seed}&width=1280&height=1280`;
     }
   }
 
@@ -290,43 +303,65 @@ document.addEventListener('DOMContentLoaded', () => {
       alert('Please generate an iceberg chart first!');
       return;
     }
+    
+    if (!JSZip) {
+      alert('JSZip library is not loaded yet. Please try again in a few seconds.');
+      return;
+    }
+    
     toggleButtonState(downloadBtn, true, 'Downloading...');
     resetProgress();
+    
     try {
+      // Create new ZIP file
       const zip = new JSZip();
       const imgFolder = zip.folder('images');
+      
+      // First, add the text content to the ZIP file
+      console.log("Adding research text to ZIP...");
+      if (!researchContent) {
+        // Regenerate if somehow missing
+        researchContent = generateResearchText(icebergData, category);
+      }
+      
+      zip.file(`${sanitizeFilename(category)}_research.txt`, researchContent);
+      console.log("Text file added to ZIP");
+      
+      // Count total facts for progress calculation
       let totalFacts = 0;
+      icebergData.forEach(level => totalFacts += level.facts.length);
       let processedFacts = 0;
       
-      // Get the research content from our stored element
-      const researchContent = researchTextEl.textContent;
-      
-      // Add research text to zip as the first thing we do
-      zip.file(`${sanitizeFilename(category)}_research.txt`, researchContent);
-      console.log("Added research text to ZIP:", researchContent.substring(0, 100) + "...");
-      
-      // Count total facts for progress tracking
-      icebergData.forEach(level => totalFacts += level.facts.length);
-      
-      // Download and add each image to the zip
+      // Process each image
+      console.log("Starting to process images...");
       for (const level of icebergData) {
         for (const fact of level.facts) {
           try {
+            console.log(`Processing image for: ${fact.name}`);
             await addImageToZip(imgFolder, fact);
             processedFacts++;
             setProgress((processedFacts / totalFacts) * 100);
           } catch (imageError) {
             console.error(`Failed to add image for "${fact.name}":`, imageError);
-            // Continue with other images even if one fails
+            // Add text file with image URL as fallback
+            const encodedPrompt = encodeURIComponent(fact.imagePrompt);
+            const pollinationsUrl = `${AI_CONFIG.imageApiUrl}${encodedPrompt}?nologo=true&width=1280&height=1280`;
+            imgFolder.file(`${sanitizeFilename(fact.name)}_image_url.txt`, pollinationsUrl);
           }
         }
       }
       
-      const zipBlob = await zip.generateAsync({ type: 'blob' });
+      console.log("Generating ZIP blob...");
+      const zipBlob = await zip.generateAsync({type: 'blob'});
+      console.log("ZIP blob generated, size:", zipBlob.size);
+      
+      // Trigger the download
       triggerDownload(zipBlob, `${sanitizeFilename(category)}_research.zip`);
+      console.log("Download triggered");
+      
     } catch (error) {
-      console.error('Error downloading research:', error);
-      alert('Error downloading research: ' + error.message);
+      console.error('Error in downloadAllResearch:', error);
+      alert('Failed to download: ' + error.message);
     } finally {
       toggleButtonState(downloadBtn, false, 'Download All');
       setProgress(100);
@@ -334,35 +369,67 @@ document.addEventListener('DOMContentLoaded', () => {
   }
 
   async function addImageToZip(imgFolder, fact) {
-    try {
-      const img = new Image();
-      img.crossOrigin = 'anonymous';
-      
-      const imageLoaded = new Promise((resolve, reject) => {
-        img.onload = () => resolve();
-        img.onerror = () => reject(new Error(`Failed to load image for "${fact.name}"`));
-        img.src = fact.imageURL + (fact.imageURL.includes('?') ? '&' : '?') + 'cachebust=' + new Date().getTime();
-      });
-      
-      await imageLoaded;
-      
-      const canvas = document.createElement('canvas');
-      canvas.width = img.width;
-      canvas.height = img.height;
-      const ctx = canvas.getContext('2d');
-      ctx.drawImage(img, 0, 0);
-      
-      const blob = await new Promise(resolve => canvas.toBlob(resolve, 'image/jpeg', 0.95));
-      imgFolder.file(`${sanitizeFilename(fact.name)}.jpg`, blob);
-    } catch (error) {
-      console.error(`Error downloading image for "${fact.name}":`, error);
-      // In case of error, fall back to saving the image URL as text
-      const encodedPrompt = encodeURIComponent(fact.imagePrompt);
-      const seed = Math.floor(Math.random() * 1000000);
-      // Generate a fresh pollinations URL as a fallback
-      const pollinationsURL = `${AI_CONFIG.imageApiUrl}${encodedPrompt}?nologo=true&seed=${seed}&width=1280&height=1280`;
-      imgFolder.file(`${sanitizeFilename(fact.name)}_image_url.txt`, pollinationsURL);
-    }
+    return new Promise(async (resolve, reject) => {
+      try {
+        // Add unique timestamp to URL to prevent caching issues
+        const imageUrl = fact.imageURL + (fact.imageURL.includes('?') ? '&' : '?') + 'cachebust=' + Date.now();
+        console.log(`Fetching image from: ${imageUrl}`);
+        
+        const response = await fetch(imageUrl, {
+          mode: 'cors',
+          cache: 'no-cache'
+        });
+        
+        if (!response.ok) {
+          throw new Error(`Failed to fetch image: ${response.status} ${response.statusText}`);
+        }
+        
+        const blob = await response.blob();
+        console.log(`Image downloaded, size: ${blob.size} bytes`);
+        
+        imgFolder.file(`${sanitizeFilename(fact.name)}.jpg`, blob);
+        console.log(`Image added to ZIP: ${fact.name}`);
+        resolve();
+      } catch (error) {
+        console.error(`Error in addImageToZip for "${fact.name}":`, error);
+        
+        try {
+          // Fallback: Try to render the image on a canvas and get the data
+          console.log("Trying canvas fallback method...");
+          const img = new Image();
+          img.crossOrigin = 'anonymous';
+          
+          const imageLoaded = new Promise((resolveImg, rejectImg) => {
+            img.onload = resolveImg;
+            img.onerror = rejectImg;
+            // Add timestamp to prevent caching
+            img.src = fact.imageURL + (fact.imageURL.includes('?') ? '&' : '?') + 'nocache=' + Date.now();
+          });
+          
+          await imageLoaded;
+          
+          const canvas = document.createElement('canvas');
+          canvas.width = img.naturalWidth || 1280;
+          canvas.height = img.naturalHeight || 1280;
+          const ctx = canvas.getContext('2d');
+          ctx.drawImage(img, 0, 0);
+          
+          canvas.toBlob(blob => {
+            imgFolder.file(`${sanitizeFilename(fact.name)}.jpg`, blob);
+            console.log(`Image added to ZIP via canvas: ${fact.name}`);
+            resolve();
+          }, 'image/jpeg', 0.95);
+        } catch (canvasError) {
+          console.error("Canvas fallback also failed:", canvasError);
+          // Fallback to pollinations
+          const seed = Math.floor(Math.random() * 1000000);
+          const encodedPrompt = encodeURIComponent(fact.imagePrompt);
+          const pollinationsUrl = `${AI_CONFIG.imageApiUrl}${encodedPrompt}?nologo=true&seed=${seed}&width=1280&height=1280`;
+          imgFolder.file(`${sanitizeFilename(fact.name)}_image_url.txt`, pollinationsUrl);
+          resolve();
+        }
+      }
+    });
   }
 
   function toggleButtonState(button, isLoading, text) {
@@ -382,18 +449,16 @@ document.addEventListener('DOMContentLoaded', () => {
     return name.replace(/[^a-z0-9]/gi, '_').toLowerCase();
   }
 
-  function stripHTML(html) {
-    const div = document.createElement('div');
-    div.innerHTML = html;
-    return div.textContent || div.innerText || '';
-  }
-
   function triggerDownload(blob, filename) {
     const url = URL.createObjectURL(blob);
     const link = document.createElement('a');
     link.href = url;
     link.download = filename;
+    document.body.appendChild(link); // Append to body for Firefox compatibility
     link.click();
-    URL.revokeObjectURL(url);
+    setTimeout(() => {
+      document.body.removeChild(link); // Clean up
+      URL.revokeObjectURL(url);
+    }, 100);
   }
 });
