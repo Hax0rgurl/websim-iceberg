@@ -1,8 +1,10 @@
-<html>
+<html lang="en">
 <head>
-  <base href=".">
   <meta charset="UTF-8">
-  <title>Iceberg Maker</title>
+  <link href="https://fonts.googleapis.com/css?family=Cinzel&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@300;400;600&display=swap" rel="stylesheet">
+  <title>Iceberg 2.0</title>
   <link rel="stylesheet" href="styles.css">
   <style>
     body {
@@ -16,7 +18,6 @@
       text-align: center;
       min-height: 100vh
     }
-
     .overlay {
       background: rgba(0, 0, 50, 0.6);
       position: fixed;
@@ -26,23 +27,19 @@
       height: 100%;
       z-index: 1
     }
-
     .container {
       position: relative;
       z-index: 2;
       padding: 50px 20px
     }
-
     h1 {
       font-size: 48px;
       margin-bottom: 10px;
       text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.5)
     }
-
     p {
       font-size: 18px
     }
-
     .button-group {
       display: flex;
       gap: 10px;
@@ -50,81 +47,75 @@
       align-items: center;
       margin: 20px 0
     }
-
-    .button-group input[type="text"], .action-button {
+    .button-group input[type="text"] {
       height: 40px
     }
-
-    .action-button {
-      padding: 0 20px;
-      font-size: 18px;
-      border: none;
-      border-radius: 5px;
-      background: rgba(255, 255, 255, 0.5);
-      color: black;
-      cursor: pointer;
-      transition: background 0.3s;
-      font-weight: normal;
-      height: 40px;
-      line-height: 40px
-    }
-
-    .action-button:hover {
-      background: rgba(255, 255, 255, 0.7)
-    }
-
-    .action-button.generating {
-      background: linear-gradient(90deg, #ff0000, #ff9900, #33cc33, #00ccff, #9933ff);
-      background-size: 300% 300%;
-      animation: rainbowShimmer 2s linear infinite;
-      color: blue;
-      font-weight: bold
-    }
-
-    .progress-bar {
+    #progress-bar-container {
       width: 100%;
-      background: rgba(255, 255, 255, 0.2);
-      border-radius: 5px;
+      height: 20px;
+      margin: 10px auto;
+      position: relative;
+      border-radius: 10px;
       overflow: hidden;
-      height: 10px;
-      margin: 10px 0;
-      position: relative
     }
-
-    .progress {
-      width: 0%;
+    .progress-bar-child {
+      width: 100%;
       height: 100%;
-      background: linear-gradient(90deg, #ff0000, #ff9900, #33cc33, #00ccff, #9933ff);
-      background-size: 300% 300%;
-      animation: rainbowShimmer 2s linear infinite;
-      transition: width 0.3s
     }
-
+    .progress {
+      color: white;
+      text-align: center;
+      line-height: 20px;
+      font-size: 12px;
+      font-family: "Inter", "Segoe UI";
+      animation-direction: reverse;
+      background: #e5405e;
+      background: -moz-linear-gradient(left, #e5405e 0%, #ffdb3a 25%, #3fffa2 50%, #3fffa2 50%, #1a9be0 73%, #ba68ed 100%);
+      background: -webkit-linear-gradient(left, #e5405e 0%, #ffdb3a 25%, #3fffa2 50%, #3fffa2 50%, #1a9be0 73%, #ba68ed 100%);
+      background: linear-gradient(to right, #e5405e 0%, #ffdb3a 25%, #3fffa2 50%, #3fffa2 50%, #1a9be0 73%, #ba68ed 100%);
+    }
+    .shrinker {
+      background-color: rgba(0, 0, 0, 0.7);
+      position: absolute;
+      top: 0;
+      right: 0;
+      width: 100%;
+    }
+    .timelapse {
+      animation-name: timelapse;
+      animation-fill-mode: forwards;
+      animation-duration: 5s;
+      animation-timing-function: cubic-bezier(.86, .05, .4, .96);
+    }
+    @keyframes timelapse {
+      0% {
+        width: 100%;
+      }
+      100% {
+        width: 0%;
+      }
+    }
     .iceberg-chart {
       margin: 50px auto;
       width: 90%;
       max-width: 800px;
       text-align: left
     }
-
     .level {
       margin-bottom: 20px;
       overflow: hidden;
       animation: slideOpen 0.8s ease-out forwards
     }
-
     .level-title {
       font-size: 24px;
       margin-bottom: 10px;
       text-decoration: underline;
       text-shadow: 1px 1px 2px rgba(0, 0, 0, 0.5)
     }
-
     .entries {
       list-style: none;
       padding: 0
     }
-
     .entries li {
       background: rgba(255, 255, 255, 0.1);
       padding: 10px;
@@ -137,24 +128,19 @@
       transform: translateY(20px);
       animation: fadeIn 0.5s forwards
     }
-
     .entries li:hover {
       background: rgba(255, 255, 255, 0.2);
       transform: scale(1.02)
     }
-
     .entries li:nth-child(1) {
       animation-delay: 0.1s
     }
-
     .entries li:nth-child(2) {
       animation-delay: 0.2s
     }
-
     .entries li:nth-child(3) {
       animation-delay: 0.3s
     }
-
     .panel-content {
       max-height: 0;
       overflow: hidden;
@@ -165,25 +151,20 @@
       padding: 0 15px;
       color: #fff
     }
-
     .panel-content.active {
       max-height: 5000px;
       padding: 15px
     }
-
     img.float-left {
       float: left;
       margin-right: 20px
     }
-
     h3 {
       margin-top: 0
     }
-
     p {
       color: #fff
     }
-
     @keyframes rainbowShimmer {
       0% {
         background-position: 0% 50%
@@ -192,7 +173,6 @@
         background-position: 100% 50%
       }
     }
-
     @keyframes slideOpen {
       from {
         max-height: 0;
@@ -205,7 +185,6 @@
         transform: translateX(0)
       }
     }
-
     @keyframes fadeIn {
       to {
         opacity: 1;
@@ -215,19 +194,9 @@
   </style>
 </head>
 <body>
-  <div class="language-selector">
-    <a href="index.html" title="English">🇬🇧</a>
-    <a href="https://websim.ai/@OKof13/cr-ateur-d-iceberg" title="French">🇫🇷</a>
-    <a href="index_it.html" title="Italian">🇮🇹</a>
-    <a href="index_es.html" title="Spanish">🇪🇸</a>
-    <a href="index_pt.html" title="Brazilian Portuguese">🇧🇷</a>
-    <a href="index_zh.html" title="Chinese">🇨🇳</a>
-    <a href="index_ja.html" title="Japanese">🇯🇵</a>
-    <a href="index_ru.html" title="Russian">🇷🇺</a>
-  </div>
   <div class="overlay"></div>
   <div class="container">
-    <h1>Iceberg Maker</h1>
+    <h1>Iceberg 2.0</h1>
     <p>Customize your iceberg chart:</p>
     <div class="controls">
       <div class="topic-selector">
@@ -236,26 +205,41 @@
           <option value="custom">Custom</option>
           <option value="mystery">Mystery</option>
           <option value="danger">Danger</option>
+          <option value="fiction">Fiction</option>
         </select>
       </div>
       <div class="level-selector">
         <label>Number of Levels:</label>
-        <input type="number" id="levelCount" min="3" value="5">
+        <input type="number" id="levelCount" min="3" max="20" value="5">
       </div>
     </div>
     <div class="button-group">
       <input type="text" id="categoryInput" placeholder="Enter your topic...">
-      <button id="generateBtn" class="action-button">Generate</button>
-      <button id="downloadBtn" class="action-button">Download All</button>
+      <div class="button-wrap">
+        <button id="generateBtn">
+          <span>Generate</span>
+        </button>
+        <div class="button-shadow"></div>
+      </div>
+      <div class="button-wrap">
+        <button id="downloadBtn">
+          <span>Download All</span>
+        </button>
+        <div class="button-shadow"></div>
+      </div>
     </div>
-    <div id="progressBarContainer" class="progress-bar">
-      <div id="progressBar" class="progress"></div>
+    
+    <!-- Updated progress bar -->
+    <div id="progress-bar-container">
+      <div class="progress-bar-child progress"></div>
+      <div id="progressBar" class="progress-bar-child shrinker"></div>
     </div>
+    
     <div id="icebergChart" class="iceberg-chart"></div>
+    <pre id="researchText" style="display:none;"></pre>
   </div>
   <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.6.0/jszip.min.js"></script>
-  <script type="module" src="scripts.js"></script>
+  <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
   <script type="importmap">
   {
     "imports": {
@@ -263,6 +247,7 @@
     }
   }
   </script>
+  <script type="module" src="scripts.js"></script>
 <script defer src="https://static.cloudflareinsights.com/beacon.min.js/v8c78df7c7c0f484497ecbca7046644da1771523124516" integrity="sha512-8DS7rgIrAmghBFwoOTujcf6D9rXvH8xm8JQ1Ja01h9QX8EzXldiszufYa4IFfKdLUKTTrnSFXLDkUEOTrZQ8Qg==" data-cf-beacon='{"version":"2024.11.0","token":"4c6229722a6346bc8eb5cb0e5eae5d41","server_timing":{"name":{"cfCacheStatus":true,"cfEdge":true,"cfExtPri":true,"cfL4":true,"cfOrigin":true,"cfSpeedBrain":true},"location_startswith":null}}' crossorigin="anonymous"></script>
 </body>
 </html>
