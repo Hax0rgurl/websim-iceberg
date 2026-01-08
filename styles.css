@@ -238,6 +238,9 @@ p {
   background: rgba(0,0,0,0.5);
   padding: 10px;
   border-radius: 8px;
+  flex-wrap: wrap;
+  max-width: 300px;
+  justify-content: flex-end;
 }
 .language-selector a {
   text-decoration: none;
