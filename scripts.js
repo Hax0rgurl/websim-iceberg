@@ -11,6 +11,7 @@ document.addEventListener('DOMContentLoaded', () => {
   const icebergChart = document.getElementById('icebergChart');
   const topicType = document.getElementById('topicType');
   const levelCount = document.getElementById('levelCount');
+  const noImagesToggle = document.getElementById('noImagesToggle');
   
   // Create hidden element to store research
   const researchTextEl = document.createElement('div');
@@ -188,7 +189,12 @@ document.addEventListener('DOMContentLoaded', () => {
       
       setProgress(50); // AI generation completed
       
-      await fetchAllImages(icebergData);
+      if (!noImagesToggle.checked) {
+        await fetchAllImages(icebergData);
+      } else {
+        setProgress(100);
+      }
+      
       displayIceberg(icebergData, type);
       
     } catch (error) {
@@ -300,7 +306,11 @@ document.addEventListener('DOMContentLoaded', () => {
   }
 
   function generateEntryContent(fact) {
-    return `<img src="${fact.imageURL}" alt="${fact.imagePrompt}" width="300" height="300" class="float-left"/>
+    const imageHtml = fact.imageURL 
+      ? `<img src="${fact.imageURL}" alt="${fact.imagePrompt}" width="300" height="300" class="float-left"/>` 
+      : '';
+      
+    return `${imageHtml}
             <h3>${fact.name}</h3>
             <p><strong>Description</strong>: ${fact.description}</p>
             <p><strong>Significance</strong>: ${fact.significance}</p>
@@ -343,21 +353,25 @@ document.addEventListener('DOMContentLoaded', () => {
       icebergData.forEach(level => totalFacts += level.facts.length);
       let processedFacts = 0;
       
-      // Process each image
-      console.log("Starting to process images...");
-      for (const level of icebergData) {
-        for (const fact of level.facts) {
-          try {
-            console.log(`Processing image for: ${fact.name}`);
-            await addImageToZip(imgFolder, fact);
-            processedFacts++;
-            setProgress((processedFacts / totalFacts) * 100);
-          } catch (imageError) {
-            console.error(`Failed to add image for "${fact.name}":`, imageError);
-            // Add text file with image URL as fallback
-            const encodedPrompt = encodeURIComponent(fact.imagePrompt);
-            const pollinationsUrl = `${AI_CONFIG.imageApiUrl}${encodedPrompt}?nologo=true&width=1280&height=1280`;
-            imgFolder.file(`${sanitizeFilename(fact.name)}_image_url.txt`, pollinationsUrl);
+      // Process each image if enabled
+      if (!noImagesToggle.checked) {
+        console.log("Starting to process images...");
+        for (const level of icebergData) {
+          for (const fact of level.facts) {
+            try {
+              if (fact.imageURL) {
+                console.log(`Processing image for: ${fact.name}`);
+                await addImageToZip(imgFolder, fact);
+              }
+              processedFacts++;
+              setProgress((processedFacts / totalFacts) * 100);
+            } catch (imageError) {
+              console.error(`Failed to add image for "${fact.name}":`, imageError);
+              // Add text file with image URL as fallback
+              const encodedPrompt = encodeURIComponent(fact.imagePrompt);
+              const pollinationsUrl = `${AI_CONFIG.imageApiUrl}${encodedPrompt}?nologo=true&width=1280&height=1280`;
+              imgFolder.file(`${sanitizeFilename(fact.name)}_image_url.txt`, pollinationsUrl);
+            }
           }
         }
       }
