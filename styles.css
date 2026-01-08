@@ -53,6 +53,9 @@ p {
   font-weight: normal;
   height: 40px;
   line-height: 40px;
+  text-decoration: none;
+  display: inline-block;
+  box-sizing: border-box;
 }
 .action-button:hover {
   background: rgba(255,255,255,0.7);
