@@ -308,6 +308,89 @@ p {
     background-position: 100% 50%;
   }
 }
+
+@media (max-width: 768px) {
+  .language-selector {
+    position: relative;
+    top: auto;
+    right: auto;
+    display: flex;
+    justify-content: center;
+    max-width: 100%;
+    margin: 0 auto 20px auto;
+    background: rgba(0,0,0,0.3);
+    width: fit-content;
+  }
+  
+  h1 {
+    font-size: 32px;
+    margin-top: 10px;
+  }
+
+  .container {
+    padding: 20px 15px;
+  }
+
+  .button-group {
+    flex-direction: column;
+    width: 100%;
+    gap: 15px;
+  }
+
+  .button-group input[type="text"] {
+    width: 100%;
+    box-sizing: border-box;
+    font-size: 16px; /* Prevent zoom on iOS */
+  }
+
+  .action-button {
+    width: 100%;
+    margin: 0;
+  }
+
+  .controls {
+    width: 100%;
+  }
+
+  .topic-selector, .level-selector, .option-selector {
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+    align-items: stretch;
+    text-align: left;
+    margin-bottom: 15px;
+  }
+  
+  .topic-selector label, .level-selector label {
+    margin-bottom: 5px;
+  }
+
+  .topic-selector select, .level-selector input {
+    width: 100%;
+    margin: 0;
+    padding: 10px;
+    box-sizing: border-box;
+    height: 44px; /* Touch target size */
+  }
+  
+  .option-selector label {
+    justify-content: flex-start;
+    padding: 10px 0;
+  }
+
+  .level-title {
+    font-size: 20px;
+  }
+  
+  img.float-left {
+    float: none;
+    display: block;
+    margin: 0 auto 15px auto;
+    max-width: 100%;
+    height: auto;
+  }
+}
+
 @keyframes slideOpen {
   from {
     max-height: 0;
