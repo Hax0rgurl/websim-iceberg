@@ -243,18 +243,18 @@ function getLevelDescription(depth, type, maxLevels) {
 
 export async function generateImage(prompt) {
   try {
-    // First attempt to use websim's image generation with 1280x1280 dimensions
+    // First attempt to use websim's image generation with photorealistic enhancement
     const result = await websim.imageGen({
-      prompt: prompt,
-      width: 1280,
-      height: 1280
+      prompt: prompt + ", photorealistic, high quality photograph",
+      width: 1024,
+      height: 1024
     });
     return result.url;
   } catch (error) {
     console.error('Image generation error:', error);
-    // Always fall back to pollinations.ai if there's any error, with 1280x1280 dimensions
+    // Always fall back to pollinations.ai if there's any error
     const seed = Math.floor(Math.random() * 1000000);
-    const encodedPrompt = encodeURIComponent(prompt);
+    const encodedPrompt = encodeURIComponent(prompt + ", photorealistic");
     return `${AI_CONFIG.imageApiUrl}${encodedPrompt}?nologo=true&seed=${seed}&width=1280&height=1280`;
   }
 }
