@@ -259,7 +259,7 @@ document.addEventListener('DOMContentLoaded', () => {
         
         // Update progress bar
         const percent = 50 + ((completedFacts / totalFacts) * 50);
-        setProgress(percentage);
+        setProgress(percent);
       }));
     }
     // Final status update
@@ -400,63 +400,29 @@ document.addEventListener('DOMContentLoaded', () => {
   }
 
   async function addImageToZip(imgFolder, fact) {
-    return new Promise(async (resolve, reject) => {
-      try {
-        // Add unique timestamp to URL to prevent caching issues
-        const imageUrl = fact.imageURL + (fact.imageURL.includes('?') ? '&' : '?') + 'cachebust=' + Date.now();
-        console.log(`Fetching image from: ${imageUrl}`);
-        
-        const response = await fetch(imageUrl, {
-          mode: 'cors',
-          cache: 'no-cache'
-        });
-        
-        if (!response.ok) {
-          throw new Error(`Failed to fetch image: ${response.status} ${response.statusText}`);
-        }
-        
-        const blob = await response.blob();
-        console.log(`Image downloaded, size: ${blob.size} bytes`);
-        
-        imgFolder.file(`${sanitizeFilename(fact.name)}.jpg`, blob);
-        console.log(`Image added to ZIP: ${fact.name}`);
-        resolve();
-      } catch (error) {
-        console.error(`Error in addImageToZip for "${fact.name}":`, error);
-        
-        try {
-          // Fallback: Try to render the image on a canvas and get the data
-          console.log("Trying canvas fallback method...");
-          const img = new Image();
-          img.crossOrigin = 'anonymous';
-          
-          const imageLoaded = new Promise((resolveImg, rejectImg) => {
-            img.onload = resolveImg;
-            img.onerror = rejectImg;
-            // Add timestamp to prevent caching
-            img.src = fact.imageURL + (fact.imageURL.includes('?') ? '&' : '?') + 'nocache=' + Date.now();
-          });
-          
-          await imageLoaded;
-          
-          const canvas = document.createElement('canvas');
-          canvas.width = img.naturalWidth || 1280;
-          canvas.height = img.naturalHeight || 1280;
-          const ctx = canvas.getContext('2d');
-          ctx.drawImage(img, 0, 0);
-          
-          canvas.toBlob(blob => {
-            imgFolder.file(`${sanitizeFilename(fact.name)}.jpg`, blob);
-            console.log(`Image added to ZIP via canvas: ${fact.name}`);
-            resolve();
-          }, 'image/jpeg', 0.95);
-        } catch (canvasError) {
-          console.error("Canvas fallback also failed:", canvasError);
-          imgFolder.file(`${sanitizeFilename(fact.name)}_error.txt`, "Failed to capture image data.");
-          resolve();
-        }
+    try {
+      // Add unique timestamp to URL to prevent caching issues
+      const imageUrl = fact.imageURL + (fact.imageURL.includes('?') ? '&' : '?') + 'cachebust=' + Date.now();
+      console.log(`Fetching image from: ${imageUrl}`);
+      
+      const response = await fetch(imageUrl, {
+        mode: 'cors',
+        cache: 'no-cache'
+      });
+      
+      if (!response.ok) {
+        throw new Error(`Failed to fetch image: ${response.status} ${response.statusText}`);
       }
-    });
+      
+      const blob = await response.blob();
+      console.log(`Image downloaded, size: ${blob.size} bytes`);
+      
+      imgFolder.file(`${sanitizeFilename(fact.name)}.jpg`, blob);
+      console.log(`Image added to ZIP: ${fact.name}`);
+    } catch (error) {
+      console.error(`Error in addImageToZip for "${fact.name}":`, error);
+      imgFolder.file(`${sanitizeFilename(fact.name)}_error.txt`, `Failed to download image: ${error.message}`);
+    }
   }
 
   function toggleButtonState(button, isLoading, text) {
