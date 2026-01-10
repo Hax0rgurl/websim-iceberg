@@ -243,7 +243,7 @@ function getLevelDescription(depth, type, maxLevels) {
 
 export async function generateImage(prompt) {
   try {
-    // Use websim's image generation with photorealistic enhancement
+    // STRICTLY use websim's native image generation API
     const result = await websim.imageGen({
       prompt: prompt + ", photorealistic, high quality photograph",
       width: 1024,
