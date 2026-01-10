@@ -256,14 +256,11 @@ document.addEventListener('DOMContentLoaded', () => {
 
   async function generateImageForFact(fact) {
     try {
-      // Use the AI image generation service - falls back to pollinations in the ai-service.js
+      // Use the AI image generation service
       fact.imageURL = await generateImage(fact.imagePrompt);
     } catch (error) {
       console.error(`Error generating image for "${fact.name}":`, error);
-      // Fallback directly to pollinations
-      const seed = Math.floor(Math.random() * 1000000);
-      const encodedPrompt = encodeURIComponent(fact.imagePrompt);
-      fact.imageURL = `${AI_CONFIG.imageApiUrl}${encodedPrompt}?nologo=true&seed=${seed}&width=1280&height=1280`;
+      fact.imageURL = null;
     }
   }
 
@@ -367,10 +364,7 @@ document.addEventListener('DOMContentLoaded', () => {
               setProgress((processedFacts / totalFacts) * 100);
             } catch (imageError) {
               console.error(`Failed to add image for "${fact.name}":`, imageError);
-              // Add text file with image URL as fallback
-              const encodedPrompt = encodeURIComponent(fact.imagePrompt);
-              const pollinationsUrl = `${AI_CONFIG.imageApiUrl}${encodedPrompt}?nologo=true&width=1280&height=1280`;
-              imgFolder.file(`${sanitizeFilename(fact.name)}_image_url.txt`, pollinationsUrl);
+              imgFolder.file(`${sanitizeFilename(fact.name)}_error.txt`, `Failed to generate/download image: ${imageError.message}`);
             }
           }
         }
@@ -446,11 +440,7 @@ document.addEventListener('DOMContentLoaded', () => {
           }, 'image/jpeg', 0.95);
         } catch (canvasError) {
           console.error("Canvas fallback also failed:", canvasError);
-          // Fallback to pollinations
-          const seed = Math.floor(Math.random() * 1000000);
-          const encodedPrompt = encodeURIComponent(fact.imagePrompt);
-          const pollinationsUrl = `${AI_CONFIG.imageApiUrl}${encodedPrompt}?nologo=true&seed=${seed}&width=1280&height=1280`;
-          imgFolder.file(`${sanitizeFilename(fact.name)}_image_url.txt`, pollinationsUrl);
+          imgFolder.file(`${sanitizeFilename(fact.name)}_error.txt`, "Failed to capture image data.");
           resolve();
         }
       }
