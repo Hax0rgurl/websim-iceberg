@@ -88,44 +88,81 @@ function determineDomain(topic) {
 }
 
 export async function generateIcebergData(topic, type, levels) {
-  try {
-    const prompt = generateIcebergPrompt(topic, type, levels);
+  const allLevels = [];
+  // Batch generation to avoid output token limits.
+  // 3-4 levels per batch is usually safe for 4k context.
+  const BATCH_SIZE = 3; 
+
+  console.log(`Starting generation for ${levels} levels in batches of ${BATCH_SIZE}`);
+
+  for (let i = 1; i <= levels; i += BATCH_SIZE) {
+    const start = i;
+    const end = Math.min(i + BATCH_SIZE - 1, levels);
     
-    const completion = await websim.chat.completions.create({
-      messages: [
-        {
-          role: "system",
-          content: AI_CONFIG.systemPrompt
-        },
-        {
-          role: "user",
-          content: prompt
+    try {
+      console.log(`Generating batch levels ${start}-${end}...`);
+      const prompt = generateIcebergPrompt(topic, type, levels, start, end);
+      
+      const completion = await websim.chat.completions.create({
+        messages: [
+          { role: "system", content: AI_CONFIG.systemPrompt },
+          { role: "user", content: prompt }
+        ],
+        json: true
+      });
+      
+      const result = JSON.parse(completion.content);
+      const batchLevels = result.levels || result;
+      
+      if (Array.isArray(batchLevels)) {
+        // Enforce correct depth numbering just in case
+        batchLevels.forEach((lvl, idx) => {
+          // If depth is missing or wrong, correct it based on batch position
+          if (!lvl.depth || lvl.depth < start || lvl.depth > end) {
+            lvl.depth = start + idx;
+          }
+        });
+        allLevels.push(...batchLevels);
+      }
+      
+    } catch (error) {
+      console.error(`Error generating batch ${start}-${end}:`, error);
+      // Retry once for this batch to be robust
+      try {
+        console.log(`Retrying batch ${start}-${end}...`);
+        const prompt = generateIcebergPrompt(topic, type, levels, start, end);
+        const completion = await websim.chat.completions.create({
+          messages: [
+            { role: "system", content: AI_CONFIG.systemPrompt },
+            { role: "user", content: prompt }
+          ],
+          json: true
+        });
+        const result = JSON.parse(completion.content);
+        const batchLevels = result.levels || result;
+        if (Array.isArray(batchLevels)) {
+             batchLevels.forEach((lvl, idx) => {
+               if (!lvl.depth) lvl.depth = start + idx;
+             });
+             allLevels.push(...batchLevels);
         }
-      ],
-      json: true
-    });
-    
-    // Parse the JSON response
-    const result = JSON.parse(completion.content);
-    
-    // Check if we got fewer levels than requested
-    if (result.levels.length < levels) {
-      result.adjustedLevels = result.levels.length;
+      } catch (retryError) {
+        console.error(`Retry failed for batch ${start}-${end}. Skipping range.`, retryError);
+      }
     }
-    
-    return result;
-  } catch (error) {
-    console.error('AI generation error:', error);
-    // If we get an error that might be related to token limits, return a reduced result
-    if (levels > 5 && (error.message.includes('token') || error.message.includes('limit') || error.message.includes('capacity'))) {
-      const adjustedLevels = Math.max(3, Math.min(5, levels - 2));
-      return generateIcebergData(topic, type, adjustedLevels);
-    }
-    throw new Error('Failed to generate iceberg data');
   }
+
+  // Ensure levels are sorted by depth
+  allLevels.sort((a, b) => a.depth - b.depth);
+
+  if (allLevels.length === 0) {
+    throw new Error('Failed to generate any iceberg levels after all attempts.');
+  }
+  
+  return { levels: allLevels };
 }
 
-function generateIcebergPrompt(topic, type, levels) {
+function generateIcebergPrompt(topic, type, totalLevels, startLevel, endLevel) {
   let specificInstructions = '';
   let domain = '';
   
@@ -136,9 +173,16 @@ function generateIcebergPrompt(topic, type, levels) {
   
   const requirements = type === 'fiction' ?
     `- All information should be internally consistent, creative, and narrative-focused.` :
-    `- All information must always be factually accurate and verifiable. Provide citations if possible, if unable to do this use best documented conspiracies or theories or info.`;
+    `- All information must always be factually accurate and verifiable. Provide citations if possible.`;
 
-  return `Generate a ${levels}-level research iceberg for the topic: "${topic}". Each level should have EXACTLY 3 facts/items/examples, getting progressively more ${type === 'danger' ? 'dangerous and disturbing' : type === 'mystery' ? 'mysterious and enigmatic' : 'obscure and unusual'}.
+  return `Generate part of a research iceberg for the topic: "${topic}".
+Total Iceberg Depth: ${totalLevels} levels.
+CURRENT TASK: Generate ONLY Level ${startLevel} through Level ${endLevel}.
+
+Each level must have EXACTLY 3 facts/items/examples.
+The content should match the depth:
+- Start Level (${startLevel}): ${getLevelDescription(startLevel, type, totalLevels)}
+- End Level (${endLevel}): ${getLevelDescription(endLevel, type, totalLevels)}
 
 ${specificInstructions}
 
@@ -147,25 +191,24 @@ ${requirements}
 - Each fact must include an imagePrompt field to generate an image related to the fact.
 - Each fact must include 2-3 sentences for each of the following sections: description, significance, and controversy (if any). Be detailed.
 - If the user's topic includes "DO NOT" or similar negative instructions, those elements must be completely omitted.
-- Facts should be real, documented cases or findings from the most well-known (level 1) down to the most obscure and controversial (last level).
-- Each entry should be a specific, concrete example rather than a general category or abstract information.
-- Focus on actual occurrences and findings rather than theories or possibilities.
+- Facts should be real, documented cases or findings appropriate for the current depth level.
+- Each entry should be a specific, concrete example rather than a general category.
 
-Guidelines for ${type === 'custom' ? 'Standard' : type.charAt(0).toUpperCase() + type.slice(1)} Mode:
-${generateLevelGuidelines(type, levels, domain)}
+Guidelines for this section:
+${generateLevelGuidelines(type, startLevel, endLevel, totalLevels, domain)}
 
 Return the response directly as JSON following this schema exactly, with no additional text:
 {
   "levels": [
     {
-      "depth": 1,
-      "title": "Surface Level",
+      "depth": ${startLevel},
+      "title": "Title for this level",
       "facts": [
         {
           "name": "Specific Example Name",
-          "description": "Detailed description of actual finding (2-3 sentences).",
+          "description": "Detailed description (2-3 sentences).",
           "significance": "Real-world impact (2-3 sentences).",
-          "controversy": "Controversy surrounding this fact (2-3 sentences).",
+          "controversy": "Controversy (2-3 sentences).",
           "imagePrompt": "An image of..."
         }
       ]
@@ -174,11 +217,11 @@ Return the response directly as JSON following this schema exactly, with no addi
 }`;
 }
 
-function generateLevelGuidelines(type, levels, domain) {
+function generateLevelGuidelines(type, start, end, totalLevels, domain) {
   let guidelines = '';
-  for (let i = 1; i <= levels; i++) {
+  for (let i = start; i <= end; i++) {
     const title = type === 'custom' ? getLevelTitle(i, type, domain) : getLevelTitle(i, type);
-    guidelines += `- ${type === 'custom' ? title : `Level ${i} (${title})`}: ${getLevelDescription(i, type, levels)}\n`;
+    guidelines += `- ${type === 'custom' ? title : `Level ${i} (${title})`}: ${getLevelDescription(i, type, totalLevels)}\n`;
   }
   return guidelines;
 }

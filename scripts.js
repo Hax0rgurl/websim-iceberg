@@ -177,10 +177,7 @@ document.addEventListener('DOMContentLoaded', () => {
       const data = await generateIcebergData(topic, type, levels);
       icebergData = data.levels;
       
-      // Check if we got fewer levels than requested and show notification
-      if (data.adjustedLevels && data.adjustedLevels < levels) {
-        showNotification(`Generated ${data.adjustedLevels} levels instead of ${levels} due to complexity limits.`);
-      }
+
       
       // Store research content both in element and variable
       researchContent = generateResearchText(icebergData, topic);
@@ -258,8 +255,10 @@ document.addEventListener('DOMContentLoaded', () => {
         completedFacts++;
         
         // Update progress bar
-        const percent = 50 + ((completedFacts / totalFacts) * 50);
-        setProgress(percent);
+        if (totalFacts > 0) {
+          const percent = 50 + ((completedFacts / totalFacts) * 50);
+          setProgress(percent);
+        }
       }));
     }
     // Final status update
