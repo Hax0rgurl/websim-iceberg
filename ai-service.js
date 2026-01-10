@@ -171,9 +171,23 @@ function generateIcebergPrompt(topic, type, totalLevels, startLevel, endLevel) {
     specificInstructions = domainMapping[domain].instructions;
   }
   
-  const requirements = type === 'fiction' ?
-    `- All information should be internally consistent, creative, and narrative-focused.` :
-    `- All information must always be factually accurate and verifiable. Provide citations if possible.`;
+  let requirements = "";
+  if (type === 'fiction') {
+    requirements = `- STRICT FICTION MODE: You are a creative writer.
+- Hallucinate freely. Invent names, places, events, and concepts.
+- Do NOT use real-world facts unless they are twisted into something new.
+- Make up consistent lore. The deeper the level, the weirder and more "made up" it should get.`;
+  } else if (type === 'facts') {
+    requirements = `- STRICT FACT MODE: You are a rigorous encyclopedic researcher.
+- You must ONLY provide information that is 100% true, verifiable, and real.
+- DO NOT HALLUCINATE or make up entries. If you don't know a fact for a specific level, find a real related fact.
+- Do not include theories, urban legends, or creepypastas unless the topic specifically asks for them.
+- Accuracy is the most important metric.`;
+  } else {
+    requirements = `- All information must be factually accurate and verifiable where possible.
+- If the topic is fictional (e.g. Star Wars), use real lore from that fiction.
+- If the topic is real, use real facts.`;
+  }
 
   return `Generate part of a research iceberg for the topic: "${topic}".
 Total Iceberg Depth: ${totalLevels} levels.
@@ -249,6 +263,28 @@ function getLevelTitle(depth, type, domain = 'default') {
       7: 'Ancient Secret'
     };
     return titles[depth] || `Level ${depth}`;
+  } else if (type === 'facts') {
+    const titles = {
+      1: 'General Knowledge',
+      2: 'Specific Details',
+      3: 'Technical Facts',
+      4: 'Academic Knowledge',
+      5: 'Obscure Trivia',
+      6: 'Expert Only',
+      7: 'Lost Information'
+    };
+    return titles[depth] || `Level ${depth}`;
+  } else if (type === 'fiction') {
+    const titles = {
+      1: 'The Surface',
+      2: 'The Rumors',
+      3: 'The Lore',
+      4: 'Forgotten Tales',
+      5: 'Dark Secrets',
+      6: 'The Abyss',
+      7: 'The Void'
+    };
+    return titles[depth] || `Level ${depth}`;
   } else if (type === 'custom') {
     const titles = domainMapping[domain] ? domainMapping[domain].titles : domainMapping['default'].titles;
     return titles[depth] || `Level ${depth}`;
@@ -275,6 +311,22 @@ function getLevelDescription(depth, type, maxLevels) {
     if (progress < 0.7) return 'Cryptic discoveries with limited evidence';
     if (progress < 0.9) return 'Ancient enigmas and supernatural theories';
     return 'Reality-defying phenomena and cosmic mysteries';
+  }
+
+  if (type === 'facts') {
+    if (progress < 0.3) return 'Widely known and verified facts';
+    if (progress < 0.5) return 'Specific details found in textbooks';
+    if (progress < 0.7) return 'Obscure academic or technical knowledge';
+    if (progress < 0.9) return 'Very rare trivia found in deep archives';
+    return 'Almost lost knowledge, strictly factual but very obscure';
+  }
+
+  if (type === 'fiction') {
+    if (progress < 0.3) return 'Surface level lore and made-up stories';
+    if (progress < 0.5) return 'Hidden backstories and creative rumors';
+    if (progress < 0.7) return 'Dark secrets and forgotten fictional history';
+    if (progress < 0.9) return 'Mind-bending truths and eldritch concepts';
+    return 'Incomprehensible void-level hallucinations';
   }
 
   if (progress < 0.3) return 'Common knowledge with detailed documentation';
