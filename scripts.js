@@ -236,22 +236,34 @@ document.addEventListener('DOMContentLoaded', () => {
   }
 
   async function fetchAllImages(levels) {
-    let totalFacts = 0;
+    // Flatten all facts into a single array for easier batch processing
+    const allFacts = [];
+    levels.forEach(level => level.facts.forEach(fact => allFacts.push(fact)));
+    
+    const totalFacts = allFacts.length;
     let completedFacts = 0;
     
-    // Count total facts
-    levels.forEach(level => totalFacts += level.facts.length);
+    // Use concurrency to speed up processing while being mindful of API limits
+    // Parallel processing helps prevent timeouts on large icebergs (like 10 levels)
+    const concurrency = 2; 
     
-    const progressIncrement = 50 / totalFacts; // 50% of the progress bar for images (50-100%)
-    
-    // Process each level and fact
-    for (const level of levels) {
-      for (const fact of level.facts) {
+    for (let i = 0; i < totalFacts; i += concurrency) {
+      const batch = allFacts.slice(i, i + concurrency);
+      
+      // Update UI to show granular progress so user knows it's not stuck
+      toggleButtonState(generateBtn, true, `Images (${completedFacts}/${totalFacts})...`);
+      
+      await Promise.all(batch.map(async (fact) => {
         await generateImageForFact(fact);
         completedFacts++;
-        setProgress(50 + (completedFacts * progressIncrement));
-      }
+        
+        // Update progress bar
+        const percent = 50 + ((completedFacts / totalFacts) * 50);
+        setProgress(percentage);
+      }));
     }
+    // Final status update
+    toggleButtonState(generateBtn, true, `Images (${totalFacts}/${totalFacts})...`);
   }
 
   async function generateImageForFact(fact) {

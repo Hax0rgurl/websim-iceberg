@@ -242,16 +242,27 @@ function getLevelDescription(depth, type, maxLevels) {
 }
 
 export async function generateImage(prompt) {
-  try {
-    // STRICTLY use websim's native image generation API
-    const result = await websim.imageGen({
-      prompt: prompt + ", photorealistic, high quality photograph",
-      width: 1024,
-      height: 1024
-    });
-    return result.url;
-  } catch (error) {
-    console.error('Image generation error:', error);
-    return null;
+  // Add retry logic to handle potential timeouts or transient API errors
+  // This is crucial for large batches (e.g. 10 level icebergs)
+  const maxRetries = 3;
+  
+  for (let attempt = 1; attempt <= maxRetries; attempt++) {
+    try {
+      // STRICTLY use websim's native image generation API
+      const result = await websim.imageGen({
+        prompt: prompt + ", photorealistic, high quality photograph",
+        width: 1024,
+        height: 1024
+      });
+      return result.url;
+    } catch (error) {
+      console.error(`Image generation error (attempt ${attempt}/${maxRetries}):`, error);
+      
+      if (attempt === maxRetries) return null;
+      
+      // Exponential backoff: wait 1s, 2s, 3s...
+      await new Promise(resolve => setTimeout(resolve, attempt * 1000));
+    }
   }
+  return null;
 }
