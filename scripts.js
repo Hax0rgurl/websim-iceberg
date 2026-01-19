@@ -12,25 +12,6 @@ document.addEventListener('DOMContentLoaded', () => {
   const topicType = document.getElementById('topicType');
   const levelCount = document.getElementById('levelCount');
   const noImagesToggle = document.getElementById('noImagesToggle');
-
-  // Language Menu Toggle Logic
-  const languageBtn = document.querySelector('.language-menu-btn');
-  const languageList = document.querySelector('.language-list');
-
-  if (languageBtn && languageList) {
-    languageBtn.addEventListener('click', (e) => {
-      e.stopPropagation();
-      languageList.classList.toggle('show');
-    });
-
-    document.addEventListener('click', (e) => {
-      if (languageList.classList.contains('show') && 
-          !languageList.contains(e.target) && 
-          !languageBtn.contains(e.target)) {
-        languageList.classList.remove('show');
-      }
-    });
-  }
   
   // Create hidden element to store research
   const researchTextEl = document.createElement('div');
@@ -517,5 +498,24 @@ document.addEventListener('DOMContentLoaded', () => {
       document.body.removeChild(link); // Clean up
       URL.revokeObjectURL(url);
     }, 100);
+  }
+
+  // Language menu toggle
+  const languageMenuBtn = document.querySelector('.language-menu-btn');
+  const languageList = document.querySelector('.language-list');
+  const languageSelector = document.querySelector('.language-selector');
+  
+  if (languageMenuBtn && languageList) {
+    languageMenuBtn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      languageList.classList.toggle('active');
+    });
+    
+    // Close when clicking outside
+    document.addEventListener('click', (e) => {
+      if (!languageSelector.contains(e.target)) {
+        languageList.classList.remove('active');
+      }
+    });
   }
 });
