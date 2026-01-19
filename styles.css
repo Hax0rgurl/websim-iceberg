@@ -295,7 +295,7 @@ p {
   min-width: 250px;
 }
 
-.language-selector:hover .language-list {
+.language-list.show {
   display: grid;
   animation: fadeIn 0.3s;
 }

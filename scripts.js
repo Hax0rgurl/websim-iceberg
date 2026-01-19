@@ -12,6 +12,25 @@ document.addEventListener('DOMContentLoaded', () => {
   const topicType = document.getElementById('topicType');
   const levelCount = document.getElementById('levelCount');
   const noImagesToggle = document.getElementById('noImagesToggle');
+
+  // Language Menu Toggle Logic
+  const languageBtn = document.querySelector('.language-menu-btn');
+  const languageList = document.querySelector('.language-list');
+
+  if (languageBtn && languageList) {
+    languageBtn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      languageList.classList.toggle('show');
+    });
+
+    document.addEventListener('click', (e) => {
+      if (languageList.classList.contains('show') && 
+          !languageList.contains(e.target) && 
+          !languageBtn.contains(e.target)) {
+        languageList.classList.remove('show');
+      }
+    });
+  }
   
   // Create hidden element to store research
   const researchTextEl = document.createElement('div');
