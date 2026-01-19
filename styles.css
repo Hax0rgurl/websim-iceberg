@@ -285,6 +285,88 @@ p {
   gap: 8px;
   animation: fadeIn 0.5s ease-out;
 }
+.games-dropdown {
+  position: fixed;
+  top: 10px;
+  left: 10px;
+  z-index: 1000;
+  text-align: left;
+}
+.games-btn {
+  background: rgba(0, 0, 0, 0.6);
+  color: #fff;
+  border: 1px solid rgba(255, 255, 255, 0.3);
+  padding: 8px 15px;
+  border-radius: 20px;
+  cursor: pointer;
+  font-size: 14px;
+  animation: diamondShine 3s infinite;
+  transition: all 0.3s;
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  font-weight: bold;
+}
+.games-btn:hover {
+  background: rgba(0, 0, 0, 0.9);
+  box-shadow: 0 0 15px rgba(255, 255, 255, 0.5);
+}
+@keyframes diamondShine {
+  0% { box-shadow: 0 0 2px rgba(255, 255, 255, 0.3); text-shadow: 0 0 2px rgba(255, 255, 255, 0.3); }
+  50% { box-shadow: 0 0 15px rgba(200, 240, 255, 0.8), 0 0 5px white; text-shadow: 0 0 8px white; border-color: #fff; }
+  100% { box-shadow: 0 0 2px rgba(255, 255, 255, 0.3); text-shadow: 0 0 2px rgba(255, 255, 255, 0.3); }
+}
+.games-list {
+  display: none;
+  position: absolute;
+  top: 100%;
+  left: 0;
+  background: rgba(0, 0, 0, 0.9);
+  min-width: 200px;
+  border-radius: 10px;
+  padding: 10px;
+  margin-top: 8px;
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  backdrop-filter: blur(10px);
+  box-shadow: 0 4px 15px rgba(0,0,0,0.5);
+}
+.games-dropdown:hover .games-list {
+  display: block;
+  animation: fadeIn 0.3s;
+}
+.games-list a {
+  display: block;
+  padding: 8px 12px;
+  text-decoration: none;
+  font-family: monospace, sans-serif;
+  font-size: 14px;
+  margin-bottom: 2px;
+  border-radius: 5px;
+  background: linear-gradient(110deg, #aaa 20%, #fff 50%, #aaa 80%);
+  background-size: 200% auto;
+  color: transparent;
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  animation: shimmerText 3s linear infinite;
+  opacity: 0.9;
+}
+.games-list a:hover {
+  background-color: rgba(255, 255, 255, 0.1);
+  opacity: 1;
+}
+@keyframes shimmerText {
+  to {
+    background-position: -200% center;
+  }
+}
+@media (max-width: 768px) {
+  .games-dropdown {
+    /* Keep it accessible on mobile without blocking headers */
+    z-index: 1001; 
+  }
+}
+
 .tip-card img {
   width: 20px;
   height: 20px;

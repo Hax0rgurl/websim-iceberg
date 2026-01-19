@@ -46,17 +46,11 @@ document.addEventListener('DOMContentLoaded', () => {
 
   function updatePlaceholder() {
     const type = topicType.value;
-    if (type === 'facts') {
-      categoryInput.placeholder = 'e.g., History of Rome, Quantum Mechanics...';
-    } else if (type === 'fiction') {
-      categoryInput.placeholder = 'e.g., The Lost Kingdom, Cyberpunk 3077...';
-    } else if (type === 'mystery') {
-      categoryInput.placeholder = 'e.g., Ancient Civilizations, UFO Sightings...';
-    } else if (type === 'danger') {
-      categoryInput.placeholder = 'e.g., Natural Disasters, Deep Sea Exploration...';
-    } else {
-      categoryInput.placeholder = 'Enter your topic...';
-    }
+    categoryInput.placeholder = type === 'custom'
+      ? 'Enter your topic...'
+      : type === 'mystery'
+        ? 'e.g., Ancient Civilizations, UFO Sightings...'
+        : 'e.g., Natural Disasters, Deep Sea Exploration...';
   }
 
   function getLevelTitle(depth, type) {
@@ -80,28 +74,6 @@ document.addEventListener('DOMContentLoaded', () => {
         5: 'Enigmatic',
         6: 'Forbidden',
         7: 'Ancient Secret'
-      };
-      return titles[depth] || `Level ${depth}`;
-    } else if (type === 'facts') {
-      const titles = {
-        1: 'General Knowledge',
-        2: 'Specific Details',
-        3: 'Technical Facts',
-        4: 'Academic Knowledge',
-        5: 'Obscure Trivia',
-        6: 'Expert Only',
-        7: 'Lost Information'
-      };
-      return titles[depth] || `Level ${depth}`;
-    } else if (type === 'fiction') {
-      const titles = {
-        1: 'The Surface',
-        2: 'The Rumors',
-        3: 'The Lore',
-        4: 'Forgotten Tales',
-        5: 'Dark Secrets',
-        6: 'The Abyss',
-        7: 'The Void'
       };
       return titles[depth] || `Level ${depth}`;
     } else {
