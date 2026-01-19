@@ -22,6 +22,24 @@ document.addEventListener('DOMContentLoaded', () => {
   let icebergData = [];
   let researchContent = '';
 
+  // Toggle games dropdown on click for mobile/tablet support
+  const gamesBtn = document.querySelector('.games-btn');
+  const gamesDropdown = document.querySelector('.games-dropdown');
+  
+  if (gamesBtn && gamesDropdown) {
+    gamesBtn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      gamesDropdown.classList.toggle('active');
+    });
+
+    // Close dropdown when clicking outside
+    document.addEventListener('click', (e) => {
+      if (!gamesDropdown.contains(e.target)) {
+        gamesDropdown.classList.remove('active');
+      }
+    });
+  }
+
   generateBtn.addEventListener('click', () => generateIceberg(categoryInput.value.trim()));
   downloadBtn.addEventListener('click', downloadAllResearch);
   tipBtn.addEventListener('click', handleTip);
