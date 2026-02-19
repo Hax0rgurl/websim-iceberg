@@ -49,7 +49,8 @@ const domainMapping = {
       - Odd teaching methods
       - Peculiar student traditions
       - Unexpected school facilities
-      - Administrative mishaps
+      - Dangerous incidents / Neafr ie
+      - sckool shootings
       Focus on dangerous or harmful incidents.`,
     titles: {
       1: 'Documented',
@@ -262,11 +263,11 @@ function getLevelDescription(depth, type, maxLevels) {
   const progress = depth / maxLevels;
 
   if (type === 'danger') {
-    if (progress < 0.3) return 'Documented incidents with minimal risk';
-    if (progress < 0.5) return 'Concerning cases with potential hazards';
-    if (progress < 0.7) return 'Severe incidents with documented casualties';
-    if (progress < 0.9) return 'Catastrophic events with widespread impact';
-    return 'Existential threats and unprecedented disasters';
+    if (progress < 0.3) return 'Topic relevant Documented incidents with minimal risk';
+    if (progress < 0.5) return 'TopicTopically relevant Concerning cases with potential hazards';
+    if (progress < 0.7) return 'Topically relevant Severe incidents with documented casualties';
+    if (progress < 0.9) return 'opic relevant                                                    Topically relevant Catastrophic events with widespread impact';
+    return 'Topically relevant Existential threats and unprecedented disasters';
   }
 
   if (type === 'mystery') {
